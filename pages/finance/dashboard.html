@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Portal - University Finance Management | University Ecosystem</title>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #818cf8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light: #f3f4f6;
+            --white: #ffffff;
+            --success: #10b981;
+            --finance-primary: #059669;
+            --finance-secondary: #047857;
+            --finance-accent: #34d399;
+            --finance-danger: #dc2626;
+            --finance-warning: #d97706;
+            --gradient-primary: linear-gradient(135deg, #059669 0%, #047857 100%);
+            --gradient-success: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            --gradient-warning: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            --gradient-finance: linear-gradient(135deg, #059669 0%, #047857 100%);
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 30px rgba(0,0,0,0.15);
+            --radius: 12px;
+            --radius-lg: 20px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f5f9;
+            color: var(--dark);
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.2);
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .sidebar-header .logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--finance-primary), var(--finance-secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            box-shadow: 0 10px 20px rgba(5,150,105,0.3);
+        }
+
+        .sidebar-header .logo i {
+            font-size: 2rem;
+            color: white;
+        }
+
+        .sidebar-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            color: #94a3b8;
+        }
+
+        .user-info {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, var(--finance-primary), var(--finance-secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            border: 3px solid rgba(255,255,255,0.2);
+        }
+
+        .user-details h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-details p {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            color: #94a3b8;
+        }
+
+        .nav-menu {
+            padding: 1.5rem 0;
+        }
+
+        .nav-item {
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: rgba(255,255,255,0.7);
+            transition: all 0.3s;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(5,150,105,0.2);
+            color: white;
+            border-left-color: var(--finance-primary);
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item span {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .nav-item .badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+            background: #f8fafc;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .page-title h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--finance-primary), var(--finance-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .breadcrumb a {
+            color: var(--gray);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--finance-primary);
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .action-btn {
+            position: relative;
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            background: var(--light);
+            color: var(--finance-primary);
+            transform: scale(1.1);
+        }
+
+        .action-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--danger);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            transition: all 0.3s;
+            background: var(--light);
+        }
+
+        .user-dropdown:hover {
+            background: #e5e7eb;
+        }
+
+        .user-dropdown img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .user-dropdown span {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            border: 1px solid rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--finance-primary), var(--finance-secondary));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.green {
+            background: #d1fae5;
+            color: var(--finance-primary);
+        }
+
+        .stat-icon.emerald {
+            background: #ccfbf1;
+            color: var(--finance-secondary);
+        }
+
+        .stat-icon.teal {
+            background: #ccfbf1;
+            color: var(--finance-accent);
+        }
+
+        .stat-icon.red {
+            background: #fee2e2;
+            color: var(--finance-danger);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stat-change.positive {
+            color: var(--success);
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        /* Welcome Banner */
+        .welcome-banner {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .welcome-text h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-text p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .finance-badge {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .welcome-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .quick-action-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .quick-action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--finance-primary);
+        }
+
+        .quick-action-card i {
+            font-size: 2rem;
+            color: var(--finance-primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .quick-action-card span {
+            display: block;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .quick-action-card small {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-header h3 i {
+            color: var(--finance-primary);
+            font-size: 1.4rem;
+        }
+
+        .view-all {
+            color: var(--finance-primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .view-all:hover {
+            color: var(--finance-secondary);
+            transform: translateX(5px);
+        }
+
+        /* Fees Collection */
+        .fees-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .fees-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .fee-card {
+            background: #f8fafc;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+
+        .fee-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--finance-primary);
+        }
+
+        .fee-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .fee-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .fee-status {
+            padding: 0.25rem 1rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-paid {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-overdue {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .fee-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--finance-primary);
+            margin-bottom: 1rem;
+        }
+
+        .fee-details {
+            margin-bottom: 1rem;
+        }
+
+        .fee-detail-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .fee-detail-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .fee-detail-value {
+            font-weight: 600;
+        }
+
+        .fee-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .btn-fee {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+
+        .btn-pay {
+            background: var(--finance-primary);
+            color: white;
+        }
+
+        .btn-pay:hover {
+            background: #047857;
+        }
+
+        .btn-details {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .btn-details:hover {
+            background: #e5e7eb;
+        }
+
+        /* Recent Transactions */
+        .transactions-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+
+        .transaction-item:hover {
+            background: #f8fafc;
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .transaction-icon.income {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .transaction-icon.expense {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .transaction-icon.refund {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .transaction-details {
+            flex: 1;
+        }
+
+        .transaction-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .transaction-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .transaction-amount.positive {
+            color: #059669;
+        }
+
+        .transaction-amount.negative {
+            color: #dc2626;
+        }
+
+        .transaction-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 1rem;
+        }
+
+        .status-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-failed {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        /* Invoices */
+        .invoices-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .invoice-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .invoice-item:last-child {
+            border-bottom: none;
+        }
+
+        .invoice-id {
+            font-weight: 600;
+            color: var(--finance-primary);
+        }
+
+        .invoice-details {
+            flex: 1;
+        }
+
+        .invoice-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .invoice-date {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .invoice-amount {
+            font-weight: 700;
+            margin-right: 1rem;
+        }
+
+        .invoice-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .invoice-paid {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .invoice-unpaid {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .invoice-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Budget Overview */
+        .budget-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .budget-item {
+            margin-bottom: 1.5rem;
+        }
+
+        .budget-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .budget-category {
+            font-weight: 600;
+        }
+
+        .budget-values {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .budget-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--light);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.25rem;
+        }
+
+        .budget-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--finance-primary), var(--finance-accent));
+            border-radius: 4px;
+        }
+
+        .budget-warning {
+            font-size: 0.8rem;
+            color: var(--finance-warning);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* Scholarships */
+        .scholarships-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .scholarship-card {
+            background: linear-gradient(135deg, #f8fafc, #ffffff);
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .scholarship-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .scholarship-name {
+            font-weight: 600;
+        }
+
+        .scholarship-amount {
+            font-weight: 700;
+            color: var(--finance-primary);
+        }
+
+        .scholarship-details {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-bottom: 0.5rem;
+        }
+
+        .scholarship-recipients {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .recipient-avatars {
+            display: flex;
+        }
+
+        .recipient-avatar {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--finance-primary), var(--finance-secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-right: -5px;
+            border: 2px solid white;
+        }
+
+        /* Charts Row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .chart-header h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-header h4 i {
+            color: var(--finance-primary);
+        }
+
+        .chart-period {
+            padding: 0.25rem 0.75rem;
+            background: var(--light);
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .chart-container {
+            height: 200px;
+            position: relative;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .modal-content.large {
+            max-width: 800px;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, var(--finance-primary), var(--finance-secondary));
+            color: white;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .close-modal {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        /* Payment Modal */
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .payment-method {
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .payment-method:hover {
+            border-color: var(--finance-primary);
+        }
+
+        .payment-method.active {
+            border-color: var(--finance-primary);
+            background: #f0fdf4;
+        }
+
+        .payment-method i {
+            font-size: 2rem;
+            color: var(--finance-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .payment-method span {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--finance-primary);
+            box-shadow: 0 0 0 3px rgba(5,150,105,0.1);
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--finance-primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--finance-secondary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            transform: translateY(-2px);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+
+        .toast {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideInRight 0.3s ease-out;
+            border-left: 4px solid;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left-color: var(--success);
+        }
+
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        .toast.info {
+            border-left-color: var(--info);
+        }
+
+        .toast i {
+            font-size: 1.25rem;
+        }
+
+        .toast.success i {
+            color: var(--success);
+        }
+
+        .toast.warning i {
+            color: var(--warning);
+        }
+
+        .toast.error i {
+            color: var(--danger);
+        }
+
+        .toast.info i {
+            color: var(--info);
+        }
+
+        .toast-message {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        .toast-close {
+            background: transparent;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .sidebar-header h3,
+            .sidebar-header p,
+            .user-details,
+            .nav-item span {
+                display: none;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 1rem;
+            }
+
+            .nav-item i {
+                font-size: 1.3rem;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+
+            .welcome-banner {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .fees-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-methods {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+            }
+
+            .modal-footer button {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .transaction-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .invoice-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .scholarship-header {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <h3>University Ecosystem</h3>
+                <p>Finance Portal</p>
+            </div>
+
+            <div class="user-info">
+                <div class="user-avatar">JM</div>
+                <div class="user-details">
+                    <h4>Juma Mohamed</h4>
+                    <p>STU/2024/001</p>
+                </div>
+            </div>
+
+            <div class="nav-menu">
+                <div class="nav-item active">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>My Fees</span>
+                    <span class="badge">Due</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Payments</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-file-invoice"></i>
+                    <span>Invoices</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-history"></i>
+                    <span>Transaction History</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-gift"></i>
+                    <span>Scholarships</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Financial Reports</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-file-pdf"></i>
+                    <span>Statements</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-headset"></i>
+                    <span>Support</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <div>
+                        <h2>University Finance Management</h2>
+                        <div class="breadcrumb">
+                            <a href="#">Home</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <a href="#">Finance</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <span>Dashboard</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="top-bar-actions">
+                    <button class="action-btn" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="action-badge">3</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-envelope"></i>
+                        <span class="action-badge">2</span>
+                    </button>
+                    <div class="user-dropdown">
+                        <img src="https://randomuser.me/api/portraits/men/1.jpg" alt="Profile">
+                        <span>Juma M.</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <div class="welcome-text">
+                    <h2>Karibu, Juma!</h2>
+                    <p>Jumatatu, 19 Februari 2026 • Muhula wa Pili</p>
+                </div>
+                <div class="finance-badge">
+                    <i class="fas fa-wallet"></i>
+                    Balance: TZS 450,000
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Total Fees</span>
+                        <div class="stat-icon green">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">TZS 2.5M</div>
+                    <div class="stat-change">
+                        <span>Academic Year 2025/26</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Paid</span>
+                        <div class="stat-icon emerald">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">TZS 2.05M</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-check"></i>
+                        <span>82% paid</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Outstanding</span>
+                        <div class="stat-icon teal">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">TZS 450K</div>
+                    <div class="stat-change negative">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>Due in 14 days</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Scholarship</span>
+                        <div class="stat-icon red">
+                            <i class="fas fa-gift"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">TZS 500K</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-check"></i>
+                        <span>Merit-based</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="quick-action-card" onclick="payFees()">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Pay Fees</span>
+                    <small>Online payment</small>
+                </div>
+                <div class="quick-action-card" onclick="viewInvoices()">
+                    <i class="fas fa-file-invoice"></i>
+                    <span>Invoices</span>
+                    <small>Download</small>
+                </div>
+                <div class="quick-action-card" onclick="applyScholarship()">
+                    <i class="fas fa-gift"></i>
+                    <span>Apply Scholarship</span>
+                    <small>Financial aid</small>
+                </div>
+                <div class="quick-action-card" onclick="paymentPlan()">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Payment Plan</span>
+                    <small>Installments</small>
+                </div>
+                <div class="quick-action-card" onclick="getStatement()">
+                    <i class="fas fa-file-pdf"></i>
+                    <span>Statement</span>
+                    <small>Download PDF</small>
+                </div>
+                <div class="quick-action-card" onclick="contactFinance()">
+                    <i class="fas fa-headset"></i>
+                    <span>Finance Support</span>
+                    <small>Get help</small>
+                </div>
+            </div>
+
+            <!-- Main Grid -->
+            <div class="main-grid">
+                <!-- Left Column - Fees & Invoices -->
+                <div>
+                    <!-- Fees Collection -->
+                    <div class="fees-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-money-bill-wave"></i>
+                                Fee Summary
+                            </h3>
+                            <a href="#" class="view-all">
+                                View Details <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="fees-grid">
+                            <div class="fee-card">
+                                <div class="fee-header">
+                                    <span class="fee-title">Tuition Fee</span>
+                                    <span class="fee-status status-paid">Paid</span>
+                                </div>
+                                <div class="fee-amount">TZS 1,200,000</div>
+                                <div class="fee-details">
+                                    <div class="fee-detail-item">
+                                        <span class="fee-detail-label">Paid Amount</span>
+                                        <span class="fee-detail-value">TZS 1,200,000</span>
+                                    </div>
+                                    <div class="fee-detail-item">
+                                        <span class="fee-detail-label">Payment Date</span>
+                                        <span class="fee-detail-value">Jan 15, 2026</span>
+                                    </div>
+                                    <div class="fee-detail-item">
+                                        <span class="fee-detail-label">Receipt No.</span>
+                                        <span class="fee-detail-value">INV-2026-001</span>
+                                    </div>
+                                </div>
+                                <div class="fee-actions">
+                                    <button class="btn-fee btn-details" onclick="viewReceipt('INV-2026-001')">
+                                        <i class="fas fa-file-pdf"></i> Receipt
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="fee-card">
+                                <div class="fee-header">
+                                    <span class="fee-title">Accommodation</span>
+                                    <span class="fee-status status-paid">Paid</span>
+                                </div>
+                                <div class="fee-amount">TZS 600,000</div>
+                                <div class="fee-details">
+                                    <div class="fee-detail-item">
+                                        <span class="fee-detail-label">Paid Amount</span>
+                                        <span class="fee-detail-value">TZS 600,000</span>
+                                    </div>
+                                    <div class="fee-detail-item">
+                                        <span class="fee-detail-label">Payment Date</span>
+                                        <span class="fee-detail-value">Jan 15, 2026</span>
+                                    </div>
+                                    <div class="fee-detail-item">
+                                        <span class="fee-detail-label">Receipt No.</span>
+                                        <span class="fee-detail-value">INV-2026-002</span>
+                                    </div>
+                                </div>
+                                <div class="fee-actions">
+                                    <button class="btn-fee btn-details" onclick="viewReceipt('INV-2026-002')">
+                                        <i class="fas fa-file-pdf"></i> Receipt
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="fee-card">
+                                <div class="fee-header">
+                                    <span class="fee-title">Library & ICT</span>
+                                    <span class="fee-status status-pending">Pending</span>
+                                </div>
+                                <div class="fee-amount">TZS 250,000</div>
+                                <div class="fee-details">
+                                    <div class="fee-detail-item">
+                                        <span class="fee-detail-label">Due Date</span>
+                                        <span class="fee-detail-value">Mar 5, 2026</span>
+                                    </div>
+                                    <div class="fee-detail-item">
+                                        <span class="fee-detail-label">Late Fee</span>
+                                        <span class="fee-detail-value">TZS 10,000/month</span>
+                                    </div>
+                                </div>
+                                <div class="fee-actions">
+                                    <button class="btn-fee btn-pay" onclick="payNow('Library & ICT', 250000)">
+                                        <i class="fas fa-credit-card"></i> Pay Now
+                                    </button>
+                                    <button class="btn-fee btn-details" onclick="viewDetails('Library & ICT')">
+                                        <i class="fas fa-info"></i> Details
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="fee-card">
+                                <div class="fee-header">
+                                    <span class="fee-title">Activity Fee</span>
+                                    <span class="fee-status status-pending">Pending</span>
+                                </div>
+                                <div class="fee-amount">TZS 200,000</div>
+                                <div class="fee-details">
+                                    <div class="fee-detail-item">
+                                        <span class="fee-detail-label">Due Date</span>
+                                        <span class="fee-detail-value">Mar 5, 2026</span>
+                                    </div>
+                                    <div class="fee-detail-item">
+                                        <span class="fee-detail-label">Late Fee</span>
+                                        <span class="fee-detail-value">TZS 5,000/month</span>
+                                    </div>
+                                </div>
+                                <div class="fee-actions">
+                                    <button class="btn-fee btn-pay" onclick="payNow('Activity Fee', 200000)">
+                                        <i class="fas fa-credit-card"></i> Pay Now
+                                    </button>
+                                    <button class="btn-fee btn-details" onclick="viewDetails('Activity Fee')">
+                                        <i class="fas fa-info"></i> Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Invoices -->
+                    <div class="invoices-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-file-invoice"></i>
+                                Recent Invoices
+                            </h3>
+                            <a href="#" class="view-all">
+                                View All <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="invoice-item">
+                            <div class="invoice-id">INV-2026-001</div>
+                            <div class="invoice-details">
+                                <div class="invoice-title">Tuition Fee - Semester 2</div>
+                                <div class="invoice-date">Jan 15, 2026</div>
+                            </div>
+                            <div class="invoice-amount">TZS 1,200,000</div>
+                            <span class="invoice-status invoice-paid">Paid</span>
+                        </div>
+
+                        <div class="invoice-item">
+                            <div class="invoice-id">INV-2026-002</div>
+                            <div class="invoice-details">
+                                <div class="invoice-title">Accommodation - Semester 2</div>
+                                <div class="invoice-date">Jan 15, 2026</div>
+                            </div>
+                            <div class="invoice-amount">TZS 600,000</div>
+                            <span class="invoice-status invoice-paid">Paid</span>
+                        </div>
+
+                        <div class="invoice-item">
+                            <div class="invoice-id">INV-2026-003</div>
+                            <div class="invoice-details">
+                                <div class="invoice-title">Library & ICT Fee</div>
+                                <div class="invoice-date">Feb 1, 2026</div>
+                            </div>
+                            <div class="invoice-amount">TZS 250,000</div>
+                            <span class="invoice-status invoice-unpaid">Unpaid</span>
+                        </div>
+
+                        <div class="invoice-item">
+                            <div class="invoice-id">INV-2026-004</div>
+                            <div class="invoice-details">
+                                <div class="invoice-title">Activity Fee</div>
+                                <div class="invoice-date">Feb 1, 2026</div>
+                            </div>
+                            <div class="invoice-amount">TZS 200,000</div>
+                            <span class="invoice-status invoice-pending">Pending</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column - Transactions & Budget -->
+                <div>
+                    <!-- Recent Transactions -->
+                    <div class="transactions-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-history"></i>
+                                Recent Transactions
+                            </h3>
+                            <a href="#" class="view-all">
+                                View All <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="transaction-item">
+                            <div class="transaction-icon income">
+                                <i class="fas fa-arrow-down"></i>
+                            </div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Tuition Fee Payment</div>
+                                <div class="transaction-meta">
+                                    <span><i class="fas fa-calendar"></i> Jan 15, 2026</span>
+                                    <span><i class="fas fa-credit-card"></i> Visa</span>
+                                </div>
+                            </div>
+                            <div class="transaction-amount positive">+TZS 1,200,000</div>
+                            <span class="transaction-status status-completed">Completed</span>
+                        </div>
+
+                        <div class="transaction-item">
+                            <div class="transaction-icon income">
+                                <i class="fas fa-arrow-down"></i>
+                            </div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Accommodation Payment</div>
+                                <div class="transaction-meta">
+                                    <span><i class="fas fa-calendar"></i> Jan 15, 2026</span>
+                                    <span><i class="fas fa-credit-card"></i> M-Pesa</span>
+                                </div>
+                            </div>
+                            <div class="transaction-amount positive">+TZS 600,000</div>
+                            <span class="transaction-status status-completed">Completed</span>
+                        </div>
+
+                        <div class="transaction-item">
+                            <div class="transaction-icon refund">
+                                <i class="fas fa-undo-alt"></i>
+                            </div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Scholarship Disbursement</div>
+                                <div class="transaction-meta">
+                                    <span><i class="fas fa-calendar"></i> Jan 10, 2026</span>
+                                    <span><i class="fas fa-gift"></i> Merit Scholarship</span>
+                                </div>
+                            </div>
+                            <div class="transaction-amount positive">+TZS 500,000</div>
+                            <span class="transaction-status status-completed">Completed</span>
+                        </div>
+
+                        <div class="transaction-item">
+                            <div class="transaction-icon expense">
+                                <i class="fas fa-arrow-up"></i>
+                            </div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Library Fine</div>
+                                <div class="transaction-meta">
+                                    <span><i class="fas fa-calendar"></i> Feb 5, 2026</span>
+                                    <span><i class="fas fa-book"></i> Overdue book</span>
+                                </div>
+                            </div>
+                            <div class="transaction-amount negative">-TZS 5,000</div>
+                            <span class="transaction-status status-completed">Completed</span>
+                        </div>
+                    </div>
+
+                    <!-- Budget Overview -->
+                    <div class="budget-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-chart-pie"></i>
+                                Semester Budget
+                            </h3>
+                        </div>
+
+                        <div class="budget-item">
+                            <div class="budget-header">
+                                <span class="budget-category">Tuition & Fees</span>
+                                <span class="budget-values">TZS 1.8M / TZS 2.2M</span>
+                            </div>
+                            <div class="budget-bar">
+                                <div class="budget-fill" style="width: 82%"></div>
+                            </div>
+                            <div class="budget-warning">
+                                <i class="fas fa-info-circle"></i>
+                                TZS 400K remaining
+                            </div>
+                        </div>
+
+                        <div class="budget-item">
+                            <div class="budget-header">
+                                <span class="budget-category">Accommodation</span>
+                                <span class="budget-values">TZS 600K / TZS 600K</span>
+                            </div>
+                            <div class="budget-bar">
+                                <div class="budget-fill" style="width: 100%"></div>
+                            </div>
+                            <div class="budget-warning" style="color: var(--success);">
+                                <i class="fas fa-check-circle"></i>
+                                Fully paid
+                            </div>
+                        </div>
+
+                        <div class="budget-item">
+                            <div class="budget-header">
+                                <span class="budget-category">Books & Supplies</span>
+                                <span class="budget-values">TZS 150K / TZS 200K</span>
+                            </div>
+                            <div class="budget-bar">
+                                <div class="budget-fill" style="width: 75%"></div>
+                            </div>
+                            <div class="budget-warning">
+                                <i class="fas fa-info-circle"></i>
+                                TZS 50K remaining
+                            </div>
+                        </div>
+
+                        <div class="budget-item">
+                            <div class="budget-header">
+                                <span class="budget-category">Transport</span>
+                                <span class="budget-values">TZS 80K / TZS 100K</span>
+                            </div>
+                            <div class="budget-bar">
+                                <div class="budget-fill" style="width: 80%"></div>
+                            </div>
+                            <div class="budget-warning">
+                                <i class="fas fa-info-circle"></i>
+                                TZS 20K remaining
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scholarships -->
+                    <div class="scholarships-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-gift"></i>
+                                Available Scholarships
+                            </h3>
+                            <a href="#" class="view-all">
+                                View All <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="scholarship-card">
+                            <div class="scholarship-header">
+                                <span class="scholarship-name">Merit Scholarship</span>
+                                <span class="scholarship-amount">TZS 500,000</span>
+                            </div>
+                            <div class="scholarship-details">
+                                <span><i class="fas fa-calendar"></i> Deadline: Mar 30, 2026</span>
+                                <span><i class="fas fa-users"></i> 15 spots left</span>
+                            </div>
+                            <div class="scholarship-recipients">
+                                <div class="recipient-avatars">
+                                    <div class="recipient-avatar">JD</div>
+                                    <div class="recipient-avatar">MK</div>
+                                    <div class="recipient-avatar">AJ</div>
+                                    <div class="recipient-avatar">+12</div>
+                                </div>
+                                <span>15 students already applied</span>
+                            </div>
+                        </div>
+
+                        <div class="scholarship-card">
+                            <div class="scholarship-header">
+                                <span class="scholarship-name">Need-Based Grant</span>
+                                <span class="scholarship-amount">TZS 300,000</span>
+                            </div>
+                            <div class="scholarship-details">
+                                <span><i class="fas fa-calendar"></i> Deadline: Apr 15, 2026</span>
+                                <span><i class="fas fa-users"></i> 8 spots left</span>
+                            </div>
+                            <div class="scholarship-recipients">
+                                <div class="recipient-avatars">
+                                    <div class="recipient-avatar">SM</div>
+                                    <div class="recipient-avatar">AK</div>
+                                    <div class="recipient-avatar">+6</div>
+                                </div>
+                                <span>8 students already applied</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-pie"></i>
+                            Fee Breakdown
+                        </h4>
+                        <span class="chart-period">Semester 2</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="feeChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-line"></i>
+                            Payment History
+                        </h4>
+                        <span class="chart-period">Last 6 Months</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="paymentChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-bar"></i>
+                            Outstanding by Category
+                        </h4>
+                        <span class="chart-period">Current</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="outstandingChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-credit-card"></i>
+                    Make Payment
+                </h3>
+                <button class="close-modal" onclick="closeModal('paymentModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Payment For</label>
+                    <input type="text" class="form-control" id="paymentItem" value="Library & ICT Fee" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Amount (TZS)</label>
+                    <input type="number" class="form-control" id="paymentAmount" value="250000" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Select Payment Method</label>
+                    <div class="payment-methods">
+                        <div class="payment-method active" onclick="selectPaymentMethod('mpesa')">
+                            <i class="fas fa-mobile-alt"></i>
+                            <span>M-Pesa</span>
+                        </div>
+                        <div class="payment-method" onclick="selectPaymentMethod('card')">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Card</span>
+                        </div>
+                        <div class="payment-method" onclick="selectPaymentMethod('bank')">
+                            <i class="fas fa-university"></i>
+                            <span>Bank</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="mpesaFields" style="display: block;">
+                    <div class="form-group">
+                        <label>M-Pesa Phone Number</label>
+                        <input type="text" class="form-control" placeholder="e.g., 0712345678">
+                    </div>
+                </div>
+
+                <div id="cardFields" style="display: none;">
+                    <div class="form-group">
+                        <label>Card Number</label>
+                        <input type="text" class="form-control" placeholder="1234 5678 9012 3456">
+                    </div>
+                    <div class="form-group">
+                        <div style="display: flex; gap: 1rem;">
+                            <div style="flex: 1;">
+                                <label>Expiry</label>
+                                <input type="text" class="form-control" placeholder="MM/YY">
+                            </div>
+                            <div style="flex: 1;">
+                                <label>CVV</label>
+                                <input type="text" class="form-control" placeholder="123">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="bankFields" style="display: none;">
+                    <div class="form-group">
+                        <label>Bank Name</label>
+                        <select class="form-control">
+                            <option>NMB Bank</option>
+                            <option>CRDB Bank</option>
+                            <option>NBC Bank</option>
+                            <option>Stanbic Bank</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Account Number</label>
+                        <input type="text" class="form-control" placeholder="Enter account number">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox"> 
+                        <span style="margin-left: 0.5rem;">I confirm the payment details are correct</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('paymentModal')">Cancel</button>
+                <button class="btn-primary" onclick="processPayment()">Process Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Chart Initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            // Fee Breakdown Chart
+            const feeCtx = document.getElementById('feeChart').getContext('2d');
+            new Chart(feeCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Tuition', 'Accommodation', 'Library', 'Activity', 'Other'],
+                    datasets: [{
+                        data: [48, 24, 10, 8, 10],
+                        backgroundColor: ['#059669', '#10b981', '#34d399', '#6ee7b7', '#a7f3d0'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            // Payment History Chart
+            const paymentCtx = document.getElementById('paymentChart').getContext('2d');
+            new Chart(paymentCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'],
+                    datasets: [{
+                        label: 'Payments (TZS)',
+                        data: [500000, 1200000, 0, 600000, 500000, 0],
+                        borderColor: '#059669',
+                        backgroundColor: 'rgba(5,150,105,0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Outstanding Chart
+            const outstandingCtx = document.getElementById('outstandingChart').getContext('2d');
+            new Chart(outstandingCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Library', 'Activity', 'Other'],
+                    datasets: [{
+                        label: 'Amount (TZS)',
+                        data: [250000, 200000, 0],
+                        backgroundColor: '#f59e0b',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        });
+
+        // Payment Functions
+        function payFees() {
+            showToast('Opening payment portal...', 'info');
+        }
+
+        function payNow(item, amount) {
+            document.getElementById('paymentItem').value = item;
+            document.getElementById('paymentAmount').value = amount;
+            document.getElementById('paymentModal').classList.add('active');
+        }
+
+        function selectPaymentMethod(method) {
+            // Update active class
+            document.querySelectorAll('.payment-method').forEach(el => {
+                el.classList.remove('active');
+            });
+            event.target.closest('.payment-method').classList.add('active');
+
+            // Show relevant fields
+            document.getElementById('mpesaFields').style.display = 'none';
+            document.getElementById('cardFields').style.display = 'none';
+            document.getElementById('bankFields').style.display = 'none';
+
+            if (method === 'mpesa') {
+                document.getElementById('mpesaFields').style.display = 'block';
+            } else if (method === 'card') {
+                document.getElementById('cardFields').style.display = 'block';
+            } else if (method === 'bank') {
+                document.getElementById('bankFields').style.display = 'block';
+            }
+        }
+
+        function processPayment() {
+            showToast('Processing payment...', 'info');
+            setTimeout(() => {
+                showToast('Payment successful! Receipt sent to your email.', 'success');
+                closeModal('paymentModal');
+            }, 2000);
+        }
+
+        // Invoice Functions
+        function viewInvoices() {
+            showToast('Loading invoices...', 'info');
+        }
+
+        function viewReceipt(receiptNo) {
+            showToast(`Downloading receipt ${receiptNo}...`, 'info');
+        }
+
+        // Scholarship Functions
+        function applyScholarship() {
+            showToast('Opening scholarship application...', 'info');
+        }
+
+        // Payment Plan Functions
+        function paymentPlan() {
+            showToast('Loading payment plan options...', 'info');
+        }
+
+        // Statement Functions
+        function getStatement() {
+            showToast('Generating financial statement...', 'info');
+            setTimeout(() => {
+                showToast('Statement downloaded successfully', 'success');
+            }, 2000);
+        }
+
+        // Support Functions
+        function contactFinance() {
+            showToast('Connecting to finance support...', 'info');
+        }
+
+        // View Details
+        function viewDetails(item) {
+            showToast(`Viewing details for ${item}`, 'info');
+        }
+
+        // Notifications
+        function showNotifications() {
+            showToast('You have 3 unread notifications', 'info');
+        }
+
+        // Toast System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'warning') icon = 'exclamation-triangle';
+            if (type === 'error') icon = 'times-circle';
+            
+            toast.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <div class="toast-message">${message}</div>
+                <button class="toast-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+
+        // Close Modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Portal - Research Management | University Ecosystem</title>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #818cf8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light: #f3f4f6;
+            --white: #ffffff;
+            --success: #10b981;
+            --research-primary: #0f766e;
+            --research-secondary: #2b6cb0;
+            --research-accent: #38a169;
+            --gradient-primary: linear-gradient(135deg, #0f766e 0%, #2b6cb0 100%);
+            --gradient-success: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            --gradient-warning: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            --gradient-research: linear-gradient(135deg, #0f766e 0%, #2b6cb0 100%);
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 30px rgba(0,0,0,0.15);
+            --radius: 12px;
+            --radius-lg: 20px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f5f9;
+            color: var(--dark);
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.2);
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .sidebar-header .logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--research-primary), var(--research-secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            box-shadow: 0 10px 20px rgba(15,118,110,0.3);
+        }
+
+        .sidebar-header .logo i {
+            font-size: 2rem;
+            color: white;
+        }
+
+        .sidebar-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            color: #94a3b8;
+        }
+
+        .user-info {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, var(--research-primary), var(--research-secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            border: 3px solid rgba(255,255,255,0.2);
+        }
+
+        .user-details h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-details p {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            color: #94a3b8;
+        }
+
+        .nav-menu {
+            padding: 1.5rem 0;
+        }
+
+        .nav-item {
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: rgba(255,255,255,0.7);
+            transition: all 0.3s;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(15,118,110,0.2);
+            color: white;
+            border-left-color: var(--research-primary);
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item span {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .nav-item .badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+            background: #f8fafc;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .page-title h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--research-primary), var(--research-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .breadcrumb a {
+            color: var(--gray);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--research-primary);
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .action-btn {
+            position: relative;
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            background: var(--light);
+            color: var(--research-primary);
+            transform: scale(1.1);
+        }
+
+        .action-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--danger);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            transition: all 0.3s;
+            background: var(--light);
+        }
+
+        .user-dropdown:hover {
+            background: #e5e7eb;
+        }
+
+        .user-dropdown img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .user-dropdown span {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            border: 1px solid rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--research-primary), var(--research-secondary));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.teal {
+            background: #ccfbf1;
+            color: var(--research-primary);
+        }
+
+        .stat-icon.blue {
+            background: #dbeafe;
+            color: var(--research-secondary);
+        }
+
+        .stat-icon.green {
+            background: #d1fae5;
+            color: var(--research-accent);
+        }
+
+        .stat-icon.orange {
+            background: #fed7aa;
+            color: var(--warning);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stat-change.positive {
+            color: var(--secondary);
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        /* Welcome Banner */
+        .welcome-banner {
+            background: linear-gradient(135deg, #0f766e 0%, #2b6cb0 100%);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .welcome-text h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-text p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .research-badge {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .welcome-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .quick-action-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .quick-action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--research-primary);
+        }
+
+        .quick-action-card i {
+            font-size: 2rem;
+            color: var(--research-primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .quick-action-card span {
+            display: block;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .quick-action-card small {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-header h3 i {
+            color: var(--research-primary);
+            font-size: 1.4rem;
+        }
+
+        .view-all {
+            color: var(--research-primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .view-all:hover {
+            color: var(--research-secondary);
+            transform: translateX(5px);
+        }
+
+        /* Research Projects */
+        .projects-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .project-card {
+            background: #f8fafc;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--research-primary);
+        }
+
+        .project-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .project-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #0f766e, #2b6cb0);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .project-status {
+            padding: 0.25rem 1rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-completed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .project-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .project-description {
+            color: var(--gray);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .project-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .project-meta i {
+            margin-right: 0.25rem;
+            color: var(--research-primary);
+        }
+
+        .project-team {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .team-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0f766e, #2b6cb0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .team-more {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .project-progress {
+            margin-bottom: 1rem;
+        }
+
+        .progress-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--light);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--research-primary), var(--research-secondary));
+            border-radius: 3px;
+        }
+
+        .project-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-project {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+
+        .btn-view {
+            background: var(--research-primary);
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #0f5e56;
+        }
+
+        .btn-edit {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .btn-edit:hover {
+            background: #e5e7eb;
+        }
+
+        /* Publications */
+        .publications-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .publication-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+
+        .publication-item:hover {
+            background: #f8fafc;
+        }
+
+        .publication-item:last-child {
+            border-bottom: none;
+        }
+
+        .publication-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .publication-icon.pdf {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .publication-icon.journal {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .publication-icon.conference {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .publication-icon.book {
+            background: #f3e8ff;
+            color: #7c3aed;
+        }
+
+        .publication-content {
+            flex: 1;
+        }
+
+        .publication-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .publication-authors {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-bottom: 0.25rem;
+        }
+
+        .publication-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        .publication-meta i {
+            margin-right: 0.25rem;
+        }
+
+        .publication-citations {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        /* Grants */
+        .grants-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .grant-card {
+            background: linear-gradient(135deg, #f8fafc, #ffffff);
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .grant-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .grant-title {
+            font-weight: 600;
+        }
+
+        .grant-amount {
+            font-weight: 700;
+            color: var(--research-primary);
+        }
+
+        .grant-details {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .grant-progress {
+            margin-top: 0.75rem;
+        }
+
+        .grant-progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--light);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .grant-progress-fill {
+            height: 100%;
+            background: var(--research-accent);
+        }
+
+        /* Collaborations */
+        .collaborations-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .collab-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .collab-item:last-child {
+            border-bottom: none;
+        }
+
+        .collab-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0f766e, #2b6cb0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .collab-info {
+            flex: 1;
+        }
+
+        .collab-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .collab-type {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .collab-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        /* Ethics Committee */
+        .ethics-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .ethics-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .ethics-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .status-approved {
+            background: var(--success);
+        }
+
+        .status-pending {
+            background: var(--warning);
+        }
+
+        .status-rejected {
+            background: var(--danger);
+        }
+
+        .ethics-details {
+            flex: 1;
+        }
+
+        .ethics-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .ethics-meta {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .ethics-action {
+            color: var(--research-primary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* Charts Row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .chart-header h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-header h4 i {
+            color: var(--research-primary);
+        }
+
+        .chart-period {
+            padding: 0.25rem 0.75rem;
+            background: var(--light);
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .chart-container {
+            height: 200px;
+            position: relative;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .modal-content.large {
+            max-width: 800px;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, var(--research-primary), var(--research-secondary));
+            color: white;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .close-modal {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--research-primary);
+            box-shadow: 0 0 0 3px rgba(15,118,110,0.1);
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--research-primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: #0f5e56;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            transform: translateY(-2px);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+
+        .toast {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideInRight 0.3s ease-out;
+            border-left: 4px solid;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left-color: var(--success);
+        }
+
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        .toast.info {
+            border-left-color: var(--info);
+        }
+
+        .toast i {
+            font-size: 1.25rem;
+        }
+
+        .toast.success i {
+            color: var(--success);
+        }
+
+        .toast.warning i {
+            color: var(--warning);
+        }
+
+        .toast.error i {
+            color: var(--danger);
+        }
+
+        .toast.info i {
+            color: var(--info);
+        }
+
+        .toast-message {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        .toast-close {
+            background: transparent;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .sidebar-header h3,
+            .sidebar-header p,
+            .user-details,
+            .nav-item span {
+                display: none;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 1rem;
+            }
+
+            .nav-item i {
+                font-size: 1.3rem;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+
+            .welcome-banner {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+            }
+
+            .modal-footer button {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .project-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .project-meta {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .publication-item {
+                flex-direction: column;
+            }
+
+            .collab-item {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            
+            <div class="user-info">
+                <div class="user-avatar">DS</div>
+                <div class="user-details">
+                    <h4>Dr. Fix Agency</h4>
+                    <p>Senior Researcher</p>
+                </div>
+            </div>
+
+            <div class="nav-menu">
+                <div class="nav-item active">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-project-diagram"></i>
+                    <span>My Projects</span>
+                    <span class="badge">4</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Publications</span>
+                    <span class="badge">12</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-trophy"></i>
+                    <span>Grants</span>
+                    <span class="badge">3</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-handshake"></i>
+                    <span>Collaborations</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-balance-scale"></i>
+                    <span>Ethics Committee</span>
+                    <span class="badge">2</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>Research Team</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-calendar"></i>
+                    <span>Conferences</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>Messages</span>
+                    <span class="badge">5</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <div>
+                        <h2>Research Management System</h2>
+                        <div class="breadcrumb">
+                            <a href="#">Home</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <a href="#">Research</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <span>Dashboard</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="top-bar-actions">
+                    <button class="action-btn" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="action-badge">8</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-envelope"></i>
+                        <span class="action-badge">5</span>
+                    </button>
+                    <div class="user-dropdown">
+                        <img src="C:\Users\kado\Desktop\Ecosystem\Screenshot_20260209-161243~2.png" alt="Profile">
+                        <span>Dr. Fix</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <div class="welcome-text">
+                    <h2>Welcome, Dr. Fix!</h2>
+                    <p>Monday, 19 February 2026 • Research Department</p>
+                </div>
+                <div class="research-badge">
+                    <i class="fas fa-flask"></i>
+                    h-index: 12 • Citations: 1,245
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Active Projects</span>
+                        <div class="stat-icon teal">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">4</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+1 from last year</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Publications</span>
+                        <div class="stat-icon blue">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">12</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+3 this year</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Grant Funding</span>
+                        <div class="stat-icon green">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">TZS 45M</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+12M secured</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Collaborations</span>
+                        <div class="stat-icon orange">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">8</div>
+                    <div class="stat-change">
+                        <span>5 international</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="quick-action-card" onclick="newProject()">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>New Project</span>
+                    <small>Start research</small>
+                </div>
+                <div class="quick-action-card" onclick="submitPublication()">
+                    <i class="fas fa-upload"></i>
+                    <span>Submit Paper</span>
+                    <small>Publication</small>
+                </div>
+                <div class="quick-action-card" onclick="applyGrant()">
+                    <i class="fas fa-trophy"></i>
+                    <span>Apply Grant</span>
+                    <small>Funding</small>
+                </div>
+                <div class="quick-action-card" onclick="findCollaborator()">
+                    <i class="fas fa-users"></i>
+                    <span>Find Collaborator</span>
+                    <small>Partner</small>
+                </div>
+                <div class="quick-action-card" onclick="ethicsApproval()">
+                    <i class="fas fa-balance-scale"></i>
+                    <span>Ethics Approval</span>
+                    <small>Submit</small>
+                </div>
+                <div class="quick-action-card" onclick="registerConference()">
+                    <i class="fas fa-calendar"></i>
+                    <span>Conference</span>
+                    <small>Register</small>
+                </div>
+            </div>
+
+            <!-- Main Grid -->
+            <div class="main-grid">
+                <!-- Left Column - Projects & Publications -->
+                <div>
+                    <!-- Research Projects -->
+                    <div class="projects-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-project-diagram"></i>
+                                Active Research Projects
+                            </h3>
+                            <a href="#" class="view-all">
+                                View All <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="projects-grid">
+                            <div class="project-card">
+                                <div class="project-header">
+                                    <div class="project-icon">
+                                        <i class="fas fa-robot"></i>
+                                    </div>
+                                    <span class="project-status status-active">Active</span>
+                                </div>
+                                <div class="project-title">AI-Powered Learning Analytics</div>
+                                <div class="project-description">
+                                    Developing machine learning models to predict student performance and provide personalized learning recommendations.
+                                </div>
+                                <div class="project-meta">
+                                    <span><i class="fas fa-calendar"></i> Jan 2025 - Dec 2026</span>
+                                    <span><i class="fas fa-users"></i> 5 Researchers</span>
+                                </div>
+                                <div class="project-team">
+                                    <div class="team-avatar">DS</div>
+                                    <div class="team-avatar">JM</div>
+                                    <div class="team-avatar">AK</div>
+                                    <div class="team-more">+2</div>
+                                </div>
+                                <div class="project-progress">
+                                    <div class="progress-info">
+                                        <span>Progress</span>
+                                        <span>65%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 65%"></div>
+                                    </div>
+                                </div>
+                                <div class="project-actions">
+                                    <button class="btn-project btn-view" onclick="viewProject('AI-Powered Learning Analytics')">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                    <button class="btn-project btn-edit" onclick="editProject('AI-Powered Learning Analytics')">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="project-card">
+                                <div class="project-header">
+                                    <div class="project-icon">
+                                        <i class="fas fa-dna"></i>
+                                    </div>
+                                    <span class="project-status status-active">Active</span>
+                                </div>
+                                <div class="project-title">Bioinformatics for Tropical Diseases</div>
+                                <div class="project-description">
+                                    Computational analysis of genetic data to identify potential drug targets for malaria and other tropical diseases.
+                                </div>
+                                <div class="project-meta">
+                                    <span><i class="fas fa-calendar"></i> Mar 2025 - Feb 2027</span>
+                                    <span><i class="fas fa-users"></i> 8 Researchers</span>
+                                </div>
+                                <div class="project-team">
+                                    <div class="team-avatar">DS</div>
+                                    <div class="team-avatar">PM</div>
+                                    <div class="team-avatar">LJ</div>
+                                    <div class="team-more">+5</div>
+                                </div>
+                                <div class="project-progress">
+                                    <div class="progress-info">
+                                        <span>Progress</span>
+                                        <span>40%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 40%"></div>
+                                    </div>
+                                </div>
+                                <div class="project-actions">
+                                    <button class="btn-project btn-view" onclick="viewProject('Bioinformatics for Tropical Diseases')">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                    <button class="btn-project btn-edit" onclick="editProject('Bioinformatics for Tropical Diseases')">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="project-card">
+                                <div class="project-header">
+                                    <div class="project-icon">
+                                        <i class="fas fa-solar-panel"></i>
+                                    </div>
+                                    <span class="project-status status-pending">Pending</span>
+                                </div>
+                                <div class="project-title">Renewable Energy Optimization</div>
+                                <div class="project-description">
+                                    Optimization algorithms for solar energy distribution in rural Tanzania. Pilot project with 5 villages.
+                                </div>
+                                <div class="project-meta">
+                                    <span><i class="fas fa-calendar"></i> Jun 2026 - May 2028</span>
+                                    <span><i class="fas fa-users"></i> 3 Researchers</span>
+                                </div>
+                                <div class="project-team">
+                                    <div class="team-avatar">DS</div>
+                                    <div class="team-avatar">MK</div>
+                                    <div class="team-more">+1</div>
+                                </div>
+                                <div class="project-progress">
+                                    <div class="progress-info">
+                                        <span>Progress</span>
+                                        <span>15%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 15%"></div>
+                                    </div>
+                                </div>
+                                <div class="project-actions">
+                                    <button class="btn-project btn-view" onclick="viewProject('Renewable Energy Optimization')">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                    <button class="btn-project btn-edit" onclick="editProject('Renewable Energy Optimization')">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Publications -->
+                    <div class="publications-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-file-alt"></i>
+                                Recent Publications
+                            </h3>
+                            <a href="#" class="view-all">
+                                View All <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="publication-item">
+                            <div class="publication-icon journal">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="publication-content">
+                                <div class="publication-title">Machine Learning Approaches for Predicting Student Success in STEM Courses</div>
+                                <div class="publication-authors">Mushi, S., Kombo, J., & Ali, A.</div>
+                                <div class="publication-meta">
+                                    <span><i class="fas fa-book"></i> Journal of Educational Technology, 2026</span>
+                                    <span><i class="fas fa-star"></i> Vol. 15(2), pp. 45-62</span>
+                                </div>
+                                <div class="publication-citations">
+                                    <i class="fas fa-quote-right"></i> 8 citations
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="publication-item">
+                            <div class="publication-icon pdf">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <div class="publication-content">
+                                <div class="publication-title">Genetic Markers for Malaria Resistance in East African Populations</div>
+                                <div class="publication-authors">Mushi, S., Mwinyi, A., & Johnson, M.</div>
+                                <div class="publication-meta">
+                                    <span><i class="fas fa-book"></i> Nature Genetics, 2025</span>
+                                    <span><i class="fas fa-star"></i> Vol. 58(4), pp. 112-128</span>
+                                </div>
+                                <div class="publication-citations">
+                                    <i class="fas fa-quote-right"></i> 23 citations
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="publication-item">
+                            <div class="publication-icon conference">
+                                <i class="fas fa-presentation"></i>
+                            </div>
+                            <div class="publication-content">
+                                <div class="publication-title">Solar Energy Optimization Using Reinforcement Learning</div>
+                                <div class="publication-authors">Mushi, S., & Kombo, J.</div>
+                                <div class="publication-meta">
+                                    <span><i class="fas fa-calendar"></i> IEEE Conference on Renewable Energy, 2025</span>
+                                    <span><i class="fas fa-map-marker"></i> Dar es Salaam</span>
+                                </div>
+                                <div class="publication-citations">
+                                    <i class="fas fa-quote-right"></i> 5 citations
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column - Grants & Collaborations -->
+                <div>
+                    <!-- Active Grants -->
+                    <div class="grants-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-trophy"></i>
+                                Active Grants
+                            </h3>
+                            <a href="#" class="view-all">
+                                View All <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="grant-card">
+                            <div class="grant-header">
+                                <span class="grant-title">NSF AI Research Grant</span>
+                                <span class="grant-amount">TZS 25M</span>
+                            </div>
+                            <div class="grant-details">
+                                <span><i class="fas fa-calendar"></i> 2025-2027</span>
+                                <span><i class="fas fa-building"></i> NSF</span>
+                            </div>
+                            <div class="grant-progress">
+                                <div class="grant-progress-bar">
+                                    <div class="grant-progress-fill" style="width: 60%"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; font-size: 0.7rem; margin-top: 0.25rem;">
+                                    <span>Spent: TZS 15M</span>
+                                    <span>Remaining: TZS 10M</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grant-card">
+                            <div class="grant-header">
+                                <span class="grant-title">Wellcome Trust - Tropical Diseases</span>
+                                <span class="grant-amount">TZS 45M</span>
+                            </div>
+                            <div class="grant-details">
+                                <span><i class="fas fa-calendar"></i> 2024-2028</span>
+                                <span><i class="fas fa-building"></i> Wellcome Trust</span>
+                            </div>
+                            <div class="grant-progress">
+                                <div class="grant-progress-bar">
+                                    <div class="grant-progress-fill" style="width: 35%"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; font-size: 0.7rem; margin-top: 0.25rem;">
+                                    <span>Spent: TZS 15.8M</span>
+                                    <span>Remaining: TZS 29.2M</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grant-card">
+                            <div class="grant-header">
+                                <span class="grant-title">UNESCO - STEM Education</span>
+                                <span class="grant-amount">TZS 12M</span>
+                            </div>
+                            <div class="grant-details">
+                                <span><i class="fas fa-calendar"></i> 2026-2027</span>
+                                <span><i class="fas fa-building"></i> UNESCO</span>
+                            </div>
+                            <div class="grant-progress">
+                                <div class="grant-progress-bar">
+                                    <div class="grant-progress-fill" style="width: 10%"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; font-size: 0.7rem; margin-top: 0.25rem;">
+                                    <span>Spent: TZS 1.2M</span>
+                                    <span>Remaining: TZS 10.8M</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Collaborations -->
+                    <div class="collaborations-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-handshake"></i>
+                                Research Collaborations
+                            </h3>
+                            <a href="#" class="view-all">
+                                View All <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="collab-item">
+                            <div class="collab-logo">
+                                <i class="fas fa-university"></i>
+                            </div>
+                            <div class="collab-info">
+                                <div class="collab-name">University of Oxford</div>
+                                <div class="collab-type">International Partner • Bioinformatics</div>
+                            </div>
+                            <span class="collab-status">Active</span>
+                        </div>
+
+                        <div class="collab-item">
+                            <div class="collab-logo">
+                                <i class="fas fa-flask"></i>
+                            </div>
+                            <div class="collab-info">
+                                <div class="collab-name">MIT Media Lab</div>
+                                <div class="collab-type">International Partner • AI Research</div>
+                            </div>
+                            <span class="collab-status">Active</span>
+                        </div>
+
+                        <div class="collab-item">
+                            <div class="collab-logo">
+                                <i class="fas fa-hospital"></i>
+                            </div>
+                            <div class="collab-info">
+                                <div class="collab-name">Muhimbili Medical Center</div>
+                                <div class="collab-type">Local Partner • Clinical Trials</div>
+                            </div>
+                            <span class="collab-status">Active</span>
+                        </div>
+
+                        <div class="collab-item">
+                            <div class="collab-logo">
+                                <i class="fas fa-sun"></i>
+                            </div>
+                            <div class="collab-info">
+                                <div class="collab-name">Rural Energy Agency</div>
+                                <div class="collab-type">Government Partner • Solar Project</div>
+                            </div>
+                            <span class="collab-status">Pending</span>
+                        </div>
+                    </div>
+
+                    <!-- Ethics Committee -->
+                    <div class="ethics-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-balance-scale"></i>
+                                Ethics Committee Approvals
+                            </h3>
+                            <a href="#" class="view-all">
+                                View All <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="ethics-item">
+                            <div class="ethics-status status-approved"></div>
+                            <div class="ethics-details">
+                                <div class="ethics-title">AI Learning Analytics</div>
+                                <div class="ethics-meta">Approved • Expires Dec 2026</div>
+                            </div>
+                            <div class="ethics-action">View</div>
+                        </div>
+
+                        <div class="ethics-item">
+                            <div class="ethics-status status-approved"></div>
+                            <div class="ethics-details">
+                                <div class="ethics-title">Bioinformatics Study</div>
+                                <div class="ethics-meta">Approved • Expires Mar 2027</div>
+                            </div>
+                            <div class="ethics-action">View</div>
+                        </div>
+
+                        <div class="ethics-item">
+                            <div class="ethics-status status-pending"></div>
+                            <div class="ethics-details">
+                                <div class="ethics-title">Renewable Energy Project</div>
+                                <div class="ethics-meta">Under Review • Submitted Feb 10</div>
+                            </div>
+                            <div class="ethics-action">Check Status</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-pie"></i>
+                            Publications by Type
+                        </h4>
+                        <span class="chart-period">2025-2026</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="publicationChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-line"></i>
+                            Citation Trend
+                        </h4>
+                        <span class="chart-period">Last 5 Years</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="citationChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-bar"></i>
+                            Grant Distribution
+                        </h4>
+                        <span class="chart-period">By Funder</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="grantChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Project Modal -->
+    <div class="modal" id="projectModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-plus-circle"></i>
+                    Create New Research Project
+                </h3>
+                <button class="close-modal" onclick="closeModal('projectModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Project Title</label>
+                    <input type="text" class="form-control" placeholder="Enter project title">
+                </div>
+
+                <div class="form-group">
+                    <label>Research Area</label>
+                    <select class="form-control">
+                        <option>Computer Science</option>
+                        <option>Bioinformatics</option>
+                        <option>Renewable Energy</option>
+                        <option>Medical Research</option>
+                        <option>Social Sciences</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea class="form-control" rows="4" placeholder="Describe your research project..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Start Date - End Date</label>
+                    <div style="display: flex; gap: 1rem;">
+                        <input type="date" class="form-control">
+                        <input type="date" class="form-control">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Funding Required (TZS)</label>
+                    <input type="number" class="form-control" placeholder="e.g., 50000000">
+                </div>
+
+                <div class="form-group">
+                    <label>Research Team</label>
+                    <input type="text" class="form-control" placeholder="Add researchers by email">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('projectModal')">Cancel</button>
+                <button class="btn-primary" onclick="createProject()">Create Project</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Chart Initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            // Publication Chart
+            const publicationCtx = document.getElementById('publicationChart').getContext('2d');
+            new Chart(publicationCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Journal Articles', 'Conference Papers', 'Book Chapters', 'Theses'],
+                    datasets: [{
+                        data: [45, 30, 15, 10],
+                        backgroundColor: ['#0f766e', '#2b6cb0', '#38a169', '#f59e0b'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            // Citation Chart
+            const citationCtx = document.getElementById('citationChart').getContext('2d');
+            new Chart(citationCtx, {
+                type: 'line',
+                data: {
+                    labels: ['2022', '2023', '2024', '2025', '2026'],
+                    datasets: [{
+                        label: 'Citations',
+                        data: [120, 180, 245, 320, 380],
+                        borderColor: '#0f766e',
+                        backgroundColor: 'rgba(15,118,110,0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Grant Chart
+            const grantCtx = document.getElementById('grantChart').getContext('2d');
+            new Chart(grantCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['NSF', 'Wellcome', 'UNESCO', 'Local', 'Industry'],
+                    datasets: [{
+                        label: 'Funding (TZS M)',
+                        data: [25, 45, 12, 18, 8],
+                        backgroundColor: '#2b6cb0',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        });
+
+        // Project Functions
+        function newProject() {
+            document.getElementById('projectModal').classList.add('active');
+        }
+
+        function createProject() {
+            showToast('Research project created successfully!', 'success');
+            closeModal('projectModal');
+        }
+
+        function viewProject(projectName) {
+            showToast(`Viewing project: ${projectName}`, 'info');
+        }
+
+        function editProject(projectName) {
+            showToast(`Editing project: ${projectName}`, 'info');
+        }
+
+        // Publication Functions
+        function submitPublication() {
+            showToast('Opening publication submission form...', 'info');
+        }
+
+        // Grant Functions
+        function applyGrant() {
+            showToast('Opening grant application form...', 'info');
+        }
+
+        // Collaboration Functions
+        function findCollaborator() {
+            showToast('Searching for collaborators...', 'info');
+        }
+
+        // Ethics Functions
+        function ethicsApproval() {
+            showToast('Opening ethics approval form...', 'info');
+        }
+
+        // Conference Functions
+        function registerConference() {
+            showToast('Opening conference registration...', 'info');
+        }
+
+        // Notifications
+        function showNotifications() {
+            showToast('You have 8 unread notifications', 'info');
+        }
+
+        // Toast System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'warning') icon = 'exclamation-triangle';
+            if (type === 'error') icon = 'times-circle';
+            
+            toast.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <div class="toast-message">${message}</div>
+                <button class="toast-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+
+        // Close Modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>

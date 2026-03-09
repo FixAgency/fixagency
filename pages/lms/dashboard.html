@@ -1,0 +1,2467 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMS Dashboard - Learning Management System | University Ecosystem</title>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #818cf8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light: #f3f4f6;
+            --white: #ffffff;
+            --success: #10b981;
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-success: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            --gradient-warning: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            --gradient-info: linear-gradient(135deg, #6ee7b7 0%, #3b82f6 100%);
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 30px rgba(0,0,0,0.15);
+            --radius: 12px;
+            --radius-lg: 20px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f5f9;
+            color: var(--dark);
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.2);
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .sidebar-header .logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            box-shadow: 0 10px 20px rgba(79,70,229,0.3);
+        }
+
+        .sidebar-header .logo i {
+            font-size: 2rem;
+            color: white;
+        }
+
+        .sidebar-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            color: #94a3b8;
+        }
+
+        .user-info {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            border: 3px solid rgba(255,255,255,0.2);
+        }
+
+        .user-details h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-details p {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            color: #94a3b8;
+        }
+
+        .nav-menu {
+            padding: 1.5rem 0;
+        }
+
+        .nav-item {
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: rgba(255,255,255,0.7);
+            transition: all 0.3s;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(79,70,229,0.2);
+            color: white;
+            border-left-color: var(--primary);
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item span {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .nav-item .badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+            background: #f8fafc;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .page-title h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .breadcrumb a {
+            color: var(--gray);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--primary);
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .action-btn {
+            position: relative;
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            background: var(--light);
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .action-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--danger);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            transition: all 0.3s;
+            background: var(--light);
+        }
+
+        .user-dropdown:hover {
+            background: #e5e7eb;
+        }
+
+        .user-dropdown img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .user-dropdown span {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            border: 1px solid rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.blue {
+            background: #dbeafe;
+            color: var(--primary);
+        }
+
+        .stat-icon.green {
+            background: #d1fae5;
+            color: var(--secondary);
+        }
+
+        .stat-icon.orange {
+            background: #fed7aa;
+            color: var(--warning);
+        }
+
+        .stat-icon.purple {
+            background: #ede9fe;
+            color: #8b5cf6;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stat-change.positive {
+            color: var(--secondary);
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        /* Welcome Banner */
+        .welcome-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-banner h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-banner p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .quick-action-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .quick-action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .quick-action-card i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .quick-action-card span {
+            display: block;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .quick-action-card small {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-header h3 i {
+            color: var(--primary);
+            font-size: 1.4rem;
+        }
+
+        .view-all {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .view-all:hover {
+            color: var(--primary-dark);
+            transform: translateX(5px);
+        }
+
+        /* Course Cards Grid */
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .course-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .course-image {
+            height: 140px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            position: relative;
+            padding: 1rem;
+            color: white;
+        }
+
+        .course-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        .course-content {
+            padding: 1.5rem;
+        }
+
+        .course-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .course-instructor {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .course-progress {
+            margin-bottom: 1rem;
+        }
+
+        .progress-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--light);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        .course-stats {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-bottom: 1rem;
+        }
+
+        .course-stats i {
+            margin-right: 0.25rem;
+        }
+
+        .course-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-course {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #e5e7eb;
+            color: var(--dark);
+        }
+
+        .btn-outline:hover {
+            background: var(--light);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Assignments List */
+        .assignments-list {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .assignment-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .assignment-item:last-child {
+            border-bottom: none;
+        }
+
+        .assignment-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .assignment-icon.blue {
+            background: #dbeafe;
+            color: var(--primary);
+        }
+
+        .assignment-icon.green {
+            background: #d1fae5;
+            color: var(--secondary);
+        }
+
+        .assignment-icon.orange {
+            background: #fed7aa;
+            color: var(--warning);
+        }
+
+        .assignment-details {
+            flex: 1;
+        }
+
+        .assignment-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .assignment-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .assignment-meta i {
+            margin-right: 0.25rem;
+        }
+
+        .assignment-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-submitted {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-late {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .assignment-deadline {
+            text-align: right;
+            min-width: 100px;
+        }
+
+        .deadline-date {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .deadline-time {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        /* Upcoming Events */
+        .events-list {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .event-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .event-item:last-child {
+            border-bottom: none;
+        }
+
+        .event-date {
+            width: 60px;
+            height: 60px;
+            background: #eef2ff;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .event-date .day {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .event-date .month {
+            font-size: 0.8rem;
+            color: var(--gray);
+            text-transform: uppercase;
+        }
+
+        .event-details {
+            flex: 1;
+        }
+
+        .event-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .event-meta {
+            font-size: 0.8rem;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .event-meta i {
+            margin-right: 0.25rem;
+        }
+
+        .event-badge {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: #eef2ff;
+            color: var(--primary);
+        }
+
+        /* Resources Section */
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .resource-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .resource-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .resource-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .resource-icon.pdf {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .resource-icon.video {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .resource-icon.ppt {
+            background: #fed7aa;
+            color: #ea580c;
+        }
+
+        .resource-icon.zip {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .resource-details {
+            flex: 1;
+        }
+
+        .resource-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .resource-meta {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        .resource-size {
+            font-size: 0.7rem;
+            color: var(--gray);
+        }
+
+        /* Discussion Section */
+        .discussion-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .discussion-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .discussion-content {
+            flex: 1;
+        }
+
+        .discussion-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .discussion-author {
+            font-weight: 600;
+        }
+
+        .discussion-time {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        .discussion-text {
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .discussion-stats {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .discussion-stats i {
+            margin-right: 0.25rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .discussion-stats i:hover {
+            color: var(--primary);
+        }
+
+        /* Charts Row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .chart-header h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-header h4 i {
+            color: var(--primary);
+        }
+
+        .chart-period {
+            padding: 0.25rem 0.75rem;
+            background: var(--light);
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .chart-container {
+            height: 250px;
+            position: relative;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .modal-content.large {
+            max-width: 800px;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .close-modal {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            color: var(--danger);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        /* Virtual Class Card */
+        .virtual-class-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        .virtual-class-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .virtual-class-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .virtual-class-time {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+        }
+
+        .virtual-class-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .virtual-class-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .virtual-class-btn {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .virtual-class-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(5,150,105,0.3);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            transform: translateY(-2px);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+
+        .toast {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideInRight 0.3s ease-out;
+            border-left: 4px solid;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left-color: var(--success);
+        }
+
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        .toast.info {
+            border-left-color: var(--info);
+        }
+
+        .toast i {
+            font-size: 1.25rem;
+        }
+
+        .toast.success i {
+            color: var(--success);
+        }
+
+        .toast.warning i {
+            color: var(--warning);
+        }
+
+        .toast.error i {
+            color: var(--danger);
+        }
+
+        .toast.info i {
+            color: var(--info);
+        }
+
+        .toast-message {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        .toast-close {
+            background: transparent;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .sidebar-header h3,
+            .sidebar-header p,
+            .user-details,
+            .nav-item span {
+                display: none;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 1rem;
+            }
+
+            .nav-item i {
+                font-size: 1.3rem;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .virtual-class-details {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+            }
+
+            .modal-footer button {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .resources-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .assignment-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .assignment-deadline {
+                text-align: left;
+                width: 100%;
+            }
+
+            .event-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .event-date {
+                width: 100%;
+                flex-direction: row;
+                gap: 0.5rem;
+                height: auto;
+                padding: 0.5rem;
+            }
+
+            .event-date .day {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-university"></i>
+                </div>
+                <h3>University Ecosystem</h3>
+                <p>LMS Portal</p>
+            </div>
+
+            <div class="user-info">
+                <div class="user-avatar">JD</div>
+                <div class="user-details">
+                    <h4>Juma Mohamed</h4>
+                    <p>STU/2024/001</p>
+                </div>
+            </div>
+
+            <div class="nav-menu">
+                <div class="nav-item active">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-book"></i>
+                    <span>My Courses</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-tasks"></i>
+                    <span>Assignments</span>
+                    <span class="badge">5</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-question-circle"></i>
+                    <span>Quizzes</span>
+                    <span class="badge">2</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-video"></i>
+                    <span>Virtual Class</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-download"></i>
+                    <span>Resources</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-comments"></i>
+                    <span>Discussions</span>
+                    <span class="badge">8</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Grades</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-calendar"></i>
+                    <span>Calendar</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>Messages</span>
+                    <span class="badge">3</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <div>
+                        <h2>Learning Management System</h2>
+                        <div class="breadcrumb">
+                            <a href="#">Home</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <a href="#">LMS</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <span>Dashboard</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="top-bar-actions">
+                    <button class="action-btn" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="action-badge">8</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-envelope"></i>
+                        <span class="action-badge">3</span>
+                    </button>
+                    <div class="user-dropdown">
+                        <img src="https://randomuser.me/api/portraits/men/1.jpg" alt="Profile">
+                        <span>Juma M.</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <h2>Karibu, Juma!</h2>
+                <p>Jumatatu, 19 Februari 2026 • Muhula wa Pili</p>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <span><i class="fas fa-book-open"></i> 4 Active Courses</span>
+                    <span><i class="fas fa-tasks"></i> 5 Pending Assignments</span>
+                    <span><i class="fas fa-video"></i> 1 Live Class Today</span>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Course Progress</span>
+                        <div class="stat-icon blue">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">78%</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>↑ 12% from last week</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Assignments</span>
+                        <div class="stat-icon green">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">8/13</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-check-circle"></i>
+                        <span>5 pending</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Average Grade</span>
+                        <div class="stat-icon orange">
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">B+ (84%)</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>↑ 3% from last sem</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Study Time</span>
+                        <div class="stat-icon purple">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">24.5h</div>
+                    <div class="stat-change">
+                        <span>This week</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Virtual Class Alert -->
+            <div class="virtual-class-card">
+                <div class="virtual-class-header">
+                    <div class="virtual-class-title">
+                        <i class="fas fa-video"></i>
+                        Live Class in Progress
+                    </div>
+                    <div class="virtual-class-time">
+                        <i class="fas fa-clock"></i> Started 10 min ago
+                    </div>
+                </div>
+                <div class="virtual-class-details">
+                    <div class="virtual-class-item">
+                        <i class="fas fa-book"></i>
+                        <span>CS101 - Introduction to Programming</span>
+                    </div>
+                    <div class="virtual-class-item">
+                        <i class="fas fa-user"></i>
+                        <span>Dr. Sarah Mushi</span>
+                    </div>
+                    <div class="virtual-class-item">
+                        <i class="fas fa-users"></i>
+                        <span>45 students attending</span>
+                    </div>
+                </div>
+                <button class="virtual-class-btn" onclick="joinVirtualClass()">
+                    <i class="fas fa-video"></i>
+                    Join Class Now
+                </button>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="quick-action-card" onclick="showUploadModal()">
+                    <i class="fas fa-upload"></i>
+                    <span>Submit Work</span>
+                    <small>Assignments</small>
+                </div>
+                <div class="quick-action-card" onclick="showJoinClassModal()">
+                    <i class="fas fa-video"></i>
+                    <span>Join Class</span>
+                    <small>Virtual</small>
+                </div>
+                <div class="quick-action-card" onclick="viewResources()">
+                    <i class="fas fa-download"></i>
+                    <span>Resources</span>
+                    <small>Materials</small>
+                </div>
+                <div class="quick-action-card" onclick="startDiscussion()">
+                    <i class="fas fa-comments"></i>
+                    <span>Discuss</span>
+                    <small>Forum</small>
+                </div>
+                <div class="quick-action-card" onclick="checkGrades()">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Grades</span>
+                    <small>Progress</small>
+                </div>
+                <div class="quick-action-card" onclick="viewCalendar()">
+                    <i class="fas fa-calendar"></i>
+                    <span>Calendar</span>
+                    <small>Schedule</small>
+                </div>
+            </div>
+
+            <!-- Main Grid -->
+            <div class="main-grid">
+                <!-- Left Column - Courses & Assignments -->
+                <div>
+                    <!-- Current Courses -->
+                    <div class="section-header">
+                        <h3>
+                            <i class="fas fa-book-open"></i>
+                            My Current Courses
+                        </h3>
+                        <a href="#" class="view-all">
+                            View All <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <div class="courses-grid">
+                        <div class="course-card">
+                            <div class="course-image">
+                                <span class="course-badge">In Progress</span>
+                                <h4 style="margin-top: 2rem;">CS101</h4>
+                                <p style="opacity: 0.9;">Programming</p>
+                            </div>
+                            <div class="course-content">
+                                <h3 class="course-title">Introduction to Programming</h3>
+                                <p class="course-instructor">
+                                    <i class="fas fa-user"></i>
+                                    Dr. Sarah Mushi
+                                </p>
+                                <div class="course-progress">
+                                    <div class="progress-info">
+                                        <span>Progress</span>
+                                        <span>75%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 75%"></div>
+                                    </div>
+                                </div>
+                                <div class="course-stats">
+                                    <span><i class="fas fa-file"></i> 8 Modules</span>
+                                    <span><i class="fas fa-tasks"></i> 5 Tasks</span>
+                                </div>
+                                <div class="course-actions">
+                                    <button class="btn-course btn-primary" onclick="continueCourse('CS101')">
+                                        <i class="fas fa-play"></i>
+                                        Continue
+                                    </button>
+                                    <button class="btn-course btn-outline" onclick="viewCourseDetails('CS101')">
+                                        <i class="fas fa-info"></i>
+                                        Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="course-card">
+                            <div class="course-image" style="background: linear-gradient(135deg, #10b981, #34d399);">
+                                <span class="course-badge">In Progress</span>
+                                <h4 style="margin-top: 2rem;">CS201</h4>
+                                <p style="opacity: 0.9;">Data Structures</p>
+                            </div>
+                            <div class="course-content">
+                                <h3 class="course-title">Data Structures & Algorithms</h3>
+                                <p class="course-instructor">
+                                    <i class="fas fa-user"></i>
+                                    Prof. Ali Juma
+                                </p>
+                                <div class="course-progress">
+                                    <div class="progress-info">
+                                        <span>Progress</span>
+                                        <span>60%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 60%"></div>
+                                    </div>
+                                </div>
+                                <div class="course-stats">
+                                    <span><i class="fas fa-file"></i> 10 Modules</span>
+                                    <span><i class="fas fa-tasks"></i> 8 Tasks</span>
+                                </div>
+                                <div class="course-actions">
+                                    <button class="btn-course btn-primary" onclick="continueCourse('CS201')">
+                                        <i class="fas fa-play"></i>
+                                        Continue
+                                    </button>
+                                    <button class="btn-course btn-outline" onclick="viewCourseDetails('CS201')">
+                                        <i class="fas fa-info"></i>
+                                        Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="course-card">
+                            <div class="course-image" style="background: linear-gradient(135deg, #f59e0b, #fbbf24);">
+                                <span class="course-badge">New</span>
+                                <h4 style="margin-top: 2rem;">CS301</h4>
+                                <p style="opacity: 0.9;">Database</p>
+                            </div>
+                            <div class="course-content">
+                                <h3 class="course-title">Database Systems</h3>
+                                <p class="course-instructor">
+                                    <i class="fas fa-user"></i>
+                                    Dr. Mary Johnson
+                                </p>
+                                <div class="course-progress">
+                                    <div class="progress-info">
+                                        <span>Progress</span>
+                                        <span>30%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 30%"></div>
+                                    </div>
+                                </div>
+                                <div class="course-stats">
+                                    <span><i class="fas fa-file"></i> 6 Modules</span>
+                                    <span><i class="fas fa-tasks"></i> 3 Tasks</span>
+                                </div>
+                                <div class="course-actions">
+                                    <button class="btn-course btn-primary" onclick="continueCourse('CS301')">
+                                        <i class="fas fa-play"></i>
+                                        Start
+                                    </button>
+                                    <button class="btn-course btn-outline" onclick="viewCourseDetails('CS301')">
+                                        <i class="fas fa-info"></i>
+                                        Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Assignments -->
+                    <div class="assignments-list">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-tasks"></i>
+                                Pending Assignments
+                            </h3>
+                            <a href="#" class="view-all">
+                                View All <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="assignment-item">
+                            <div class="assignment-icon blue">
+                                <i class="fas fa-code"></i>
+                            </div>
+                            <div class="assignment-details">
+                                <div class="assignment-title">Programming Assignment 3 - Arrays</div>
+                                <div class="assignment-meta">
+                                    <span><i class="fas fa-book"></i> CS101</span>
+                                    <span><i class="fas fa-user"></i> Dr. Sarah Mushi</span>
+                                </div>
+                            </div>
+                            <div class="assignment-status status-pending">Pending</div>
+                            <div class="assignment-deadline">
+                                <div class="deadline-date">Due Tomorrow</div>
+                                <div class="deadline-time">11:59 PM</div>
+                            </div>
+                        </div>
+
+                        <div class="assignment-item">
+                            <div class="assignment-icon green">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <div class="assignment-details">
+                                <div class="assignment-title">Data Structures Project - Linked Lists</div>
+                                <div class="assignment-meta">
+                                    <span><i class="fas fa-book"></i> CS201</span>
+                                    <span><i class="fas fa-user"></i> Prof. Ali Juma</span>
+                                </div>
+                            </div>
+                            <div class="assignment-status status-pending">Pending</div>
+                            <div class="assignment-deadline">
+                                <div class="deadline-date">Feb 25, 2026</div>
+                                <div class="deadline-time">5 days left</div>
+                            </div>
+                        </div>
+
+                        <div class="assignment-item">
+                            <div class="assignment-icon orange">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <div class="assignment-details">
+                                <div class="assignment-title">Database Design - ER Diagram</div>
+                                <div class="assignment-meta">
+                                    <span><i class="fas fa-book"></i> CS301</span>
+                                    <span><i class="fas fa-user"></i> Dr. Mary Johnson</span>
+                                </div>
+                            </div>
+                            <div class="assignment-status status-late">Late</div>
+                            <div class="assignment-deadline">
+                                <div class="deadline-date">Overdue</div>
+                                <div class="deadline-time">2 days ago</div>
+                            </div>
+                        </div>
+
+                        <div class="assignment-item">
+                            <div class="assignment-icon purple">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <div class="assignment-details">
+                                <div class="assignment-title">Research Paper - AI in Education</div>
+                                <div class="assignment-meta">
+                                    <span><i class="fas fa-book"></i> CS401</span>
+                                    <span><i class="fas fa-user"></i> Dr. Sarah Mushi</span>
+                                </div>
+                            </div>
+                            <div class="assignment-status status-submitted">Submitted</div>
+                            <div class="assignment-deadline">
+                                <div class="deadline-date">Submitted</div>
+                                <div class="deadline-time">Waiting grade</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column - Events & Discussions -->
+                <div>
+                    <!-- Upcoming Events -->
+                    <div class="events-list">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-calendar-alt"></i>
+                                Upcoming Events
+                            </h3>
+                            <a href="#" class="view-all">
+                                Calendar <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="event-item">
+                            <div class="event-date">
+                                <span class="day">20</span>
+                                <span class="month">FEB</span>
+                            </div>
+                            <div class="event-details">
+                                <div class="event-title">CS101 - Live Lecture</div>
+                                <div class="event-meta">
+                                    <span><i class="fas fa-clock"></i> 10:00 - 12:00</span>
+                                    <span><i class="fas fa-video"></i> Virtual</span>
+                                </div>
+                                <span class="event-badge">Today</span>
+                            </div>
+                        </div>
+
+                        <div class="event-item">
+                            <div class="event-date">
+                                <span class="day">22</span>
+                                <span class="month">FEB</span>
+                            </div>
+                            <div class="event-details">
+                                <div class="event-title">CS201 - Quiz 2</div>
+                                <div class="event-meta">
+                                    <span><i class="fas fa-clock"></i> 14:00 - 15:00</span>
+                                    <span><i class="fas fa-building"></i> Room 301</span>
+                                </div>
+                                <span class="event-badge">Quiz</span>
+                            </div>
+                        </div>
+
+                        <div class="event-item">
+                            <div class="event-date">
+                                <span class="day">25</span>
+                                <span class="month">FEB</span>
+                            </div>
+                            <div class="event-details">
+                                <div class="event-title">CS301 - Project Submission</div>
+                                <div class="event-meta">
+                                    <span><i class="fas fa-clock"></i> 23:59 Deadline</span>
+                                    <span><i class="fas fa-globe"></i> Online</span>
+                                </div>
+                                <span class="event-badge">Deadline</span>
+                            </div>
+                        </div>
+
+                        <div class="event-item">
+                            <div class="event-date">
+                                <span class="day">28</span>
+                                <span class="month">FEB</span>
+                            </div>
+                            <div class="event-details">
+                                <div class="event-title">Career Fair 2026</div>
+                                <div class="event-meta">
+                                    <span><i class="fas fa-clock"></i> 09:00 - 16:00</span>
+                                    <span><i class="fas fa-map-marker"></i> Main Hall</span>
+                                </div>
+                                <span class="event-badge">Event</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Resources -->
+                    <div style="margin-top: 1.5rem;">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-download"></i>
+                                Recent Resources
+                            </h3>
+                            <a href="#" class="view-all">
+                                View All <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="resources-grid">
+                            <div class="resource-card" onclick="downloadResource('lecture1.pdf')">
+                                <div class="resource-icon pdf">
+                                    <i class="fas fa-file-pdf"></i>
+                                </div>
+                                <div class="resource-details">
+                                    <div class="resource-name">Lecture 1 Notes</div>
+                                    <div class="resource-meta">CS101</div>
+                                    <div class="resource-size">2.3 MB</div>
+                                </div>
+                            </div>
+
+                            <div class="resource-card" onclick="downloadResource('video1.mp4')">
+                                <div class="resource-icon video">
+                                    <i class="fas fa-video"></i>
+                                </div>
+                                <div class="resource-details">
+                                    <div class="resource-name">Algorithm Video</div>
+                                    <div class="resource-meta">CS201</div>
+                                    <div class="resource-size">45 MB</div>
+                                </div>
+                            </div>
+
+                            <div class="resource-card" onclick="downloadResource('slides.pptx')">
+                                <div class="resource-icon ppt">
+                                    <i class="fas fa-file-powerpoint"></i>
+                                </div>
+                                <div class="resource-details">
+                                    <div class="resource-name">Week 3 Slides</div>
+                                    <div class="resource-meta">CS301</div>
+                                    <div class="resource-size">5.1 MB</div>
+                                </div>
+                            </div>
+
+                            <div class="resource-card" onclick="downloadResource('code.zip')">
+                                <div class="resource-icon zip">
+                                    <i class="fas fa-file-archive"></i>
+                                </div>
+                                <div class="resource-details">
+                                    <div class="resource-name">Sample Code</div>
+                                    <div class="resource-meta">CS101</div>
+                                    <div class="resource-size">1.8 MB</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Discussions -->
+                    <div style="margin-top: 1.5rem;">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-comments"></i>
+                                Recent Discussions
+                            </h3>
+                            <a href="#" class="view-all">
+                                View All <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="assignments-list">
+                            <div class="discussion-item">
+                                <div class="discussion-avatar">AM</div>
+                                <div class="discussion-content">
+                                    <div class="discussion-header">
+                                        <span class="discussion-author">Aisha Mwinyi</span>
+                                        <span class="discussion-time">2 hours ago</span>
+                                    </div>
+                                    <div class="discussion-text">
+                                        Has anyone started the Data Structures project? I need help with linked lists implementation.
+                                    </div>
+                                    <div class="discussion-stats">
+                                        <span><i class="far fa-heart"></i> 5 likes</span>
+                                        <span><i class="far fa-comment"></i> 3 replies</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="discussion-item">
+                                <div class="discussion-avatar">JK</div>
+                                <div class="discussion-content">
+                                    <div class="discussion-header">
+                                        <span class="discussion-author">Juma Kombo</span>
+                                        <span class="discussion-time">5 hours ago</span>
+                                    </div>
+                                    <div class="discussion-text">
+                                        Quick question: For the database project, are we supposed to use MySQL or PostgreSQL?
+                                    </div>
+                                    <div class="discussion-stats">
+                                        <span><i class="far fa-heart"></i> 8 likes</span>
+                                        <span><i class="far fa-comment"></i> 2 replies</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-pie"></i>
+                            Course Progress
+                        </h4>
+                        <span class="chart-period">This Semester</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="progressChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-line"></i>
+                            Study Time Trend
+                        </h4>
+                        <span class="chart-period">Last 7 Days</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="studyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-bar"></i>
+                            Grade Distribution
+                        </h4>
+                        <span class="chart-period">By Course</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="gradeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-upload"></i>
+                    Submit Assignment
+                </h3>
+                <button class="close-modal" onclick="closeModal('uploadModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Select Assignment</label>
+                    <select class="form-control">
+                        <option>CS101 - Programming Assignment 3</option>
+                        <option>CS201 - Data Structures Project</option>
+                        <option>CS301 - Database Design</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Upload File</label>
+                    <div style="border: 2px dashed #e5e7eb; border-radius: 10px; padding: 2rem; text-align: center;">
+                        <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                        <p>Drag & drop files here or <a href="#" style="color: #0a2662;"></a></p>
+                        <small style="color: var(--gray);>Supported: .pdf, .doc, .docx, .zip (Max 50MB)</small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Comments (Optional)</label>
+                    <textarea class="form-control" rows="3" placeholder="Add any notes for the instructor..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox"> 
+                        <span style="margin-left: 0.5rem;">I confirm this is my original work</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('uploadModal')">Cancel</button>
+                <button class="btn-primary" onclick="submitAssignment()">Submit Assignment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Join Class Modal -->
+    <div class="modal" id="joinClassModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-video"></i>
+                    Join Virtual Class
+                </h3>
+                <button class="close-modal" onclick="closeModal('joinClassModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="virtual-class-card" style="margin-bottom: 0;">
+                    <div class="virtual-class-header">
+                        <div class="virtual-class-title">
+                            <i class="fas fa-video"></i>
+                            CS101 Live Lecture
+                        </div>
+                        <div class="virtual-class-time">
+                            <i class="fas fa-clock"></i> In Progress
+                        </div>
+                    </div>
+                    <div class="virtual-class-details">
+                        <div class="virtual-class-item">
+                            <i class="fas fa-user"></i>
+                            Dr. Sarah Mushi
+                        </div>
+                        <div class="virtual-class-item">
+                            <i class="fas fa-users"></i>
+                            45 students
+                        </div>
+                        <div class="virtual-class-item">
+                            <i class="fas fa-clock"></i>
+                            10:00 - 12:00
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <h4 style="margin-bottom: 1rem;">Today's Classes</h4>
+                    
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: var(--light); border-radius: 10px; margin-bottom: 0.5rem;">
+                        <div>
+                            <strong>CS101</strong> - Programming
+                            <div style="font-size: 0.8rem; color: var(--gray);">10:00 - 12:00</div>
+                        </div>
+                        <button class="btn-primary" style="padding: 0.5rem 1rem;" onclick="joinClass('CS101')">Join</button>
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: var(--light); border-radius: 10px;">
+                        <div>
+                            <strong>CS201</strong> - Data Structures
+                            <div style="font-size: 0.8rem; color: var(--gray);">14:00 - 16:00</div>
+                        </div>
+                        <button class="btn-secondary" style="padding: 0.5rem 1rem;" disabled>Not Started</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('joinClassModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Chart Initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            // Progress Chart
+            const progressCtx = document.getElementById('progressChart').getContext('2d');
+            new Chart(progressCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['CS101', 'CS201', 'CS301', 'CS401'],
+                    datasets: [{
+                        data: [75, 60, 30, 45],
+                        backgroundColor: ['#4f46e5', '#10b981', '#f59e0b', '#8b5cf6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            // Study Time Chart
+            const studyCtx = document.getElementById('studyChart').getContext('2d');
+            new Chart(studyCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Hours',
+                        data: [3, 4, 2.5, 5, 3.5, 4.5, 2],
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Grade Chart
+            const gradeCtx = document.getElementById('gradeChart').getContext('2d');
+            new Chart(gradeCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['CS101', 'CS201', 'CS301', 'CS401'],
+                    datasets: [{
+                        label: 'Average Grade',
+                        data: [85, 78, 82, 88],
+                        backgroundColor: '#818cf8',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        });
+
+        // Course Functions
+        function continueCourse(courseId) {
+            showToast(`Continuing ${courseId}...`, 'info');
+            // In real app, navigate to course content
+        }
+
+        function viewCourseDetails(courseId) {
+            showToast(`Loading ${courseId} details...`, 'info');
+        }
+
+        // Assignment Functions
+        function showUploadModal() {
+            document.getElementById('uploadModal').classList.add('active');
+        }
+
+        function submitAssignment() {
+            showToast('Assignment submitted successfully!', 'success');
+            closeModal('uploadModal');
+        }
+
+        // Virtual Class Functions
+        function showJoinClassModal() {
+            document.getElementById('joinClassModal').classList.add('active');
+        }
+
+        function joinVirtualClass() {
+            showToast('Joining virtual class...', 'info');
+            setTimeout(() => {
+                showToast('Connected to CS101 Live Lecture', 'success');
+            }, 2000);
+        }
+
+        function joinClass(courseId) {
+            showToast(`Joining ${courseId} class...`, 'info');
+        }
+
+        // Resource Functions
+        function viewResources() {
+            showToast('Loading resources...', 'info');
+        }
+
+        function downloadResource(resourceName) {
+            showToast(`Downloading ${resourceName}...`, 'info');
+            setTimeout(() => {
+                showToast('Download complete!', 'success');
+            }, 2000);
+        }
+
+        // Discussion Functions
+        function startDiscussion() {
+            showToast('Opening discussion forum...', 'info');
+        }
+
+        // Grade Functions
+        function checkGrades() {
+            showToast('Loading grades...', 'info');
+        }
+
+        // Calendar Functions
+        function viewCalendar() {
+            showToast('Opening calendar...', 'info');
+        }
+
+        // Notifications
+        function showNotifications() {
+            showToast('You have 8 unread notifications', 'info');
+        }
+
+        // Toast System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'warning') icon = 'exclamation-triangle';
+            if (type === 'error') icon = 'times-circle';
+            
+            toast.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <div class="toast-message">${message}</div>
+                <button class="toast-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+
+        // Close Modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>

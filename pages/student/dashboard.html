@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - University Ecosystem</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header"></div>
+        
+            
+
+            <div class="user-info">
+                <div class="user-avatar">MJ</div>
+                <div class="user-details">
+                    <h4>Mrisho Juma</h4>
+                    <p>IMC/BIT/253553</p>
+                </div>
+            </div>
+
+            <div class="nav-menu">
+                <div class="nav-item active">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+<div class="nav-item" onclick="window.location.href='profile.html'">
+    <i class="fas fa-user"></i>
+    <span>My Profile</span>
+</div>
+                <div class="nav-item">
+                    <i class="fas fa-book"></i>
+                    <span>My Courses</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Grades</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Attendance</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Fees</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-clock"></i>
+                    <span>Timetable</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-book-open"></i>
+                    <span>Library</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>Messages</span>
+                    <span class="badge" style="margin-left: auto;">3</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                
+                <div class="top-bar-actions">
+                    <button class="action-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="action-badge">5</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-envelope"></i>
+                        <span class="action-badge">3</span>
+                    </button>
+                    <div class="user-dropdown">
+                        <img src="C:\Users\kado\Desktop\Ecosystem\Screenshot_20260209-161243~2.png" alt="User">
+                        <span>Mrisho Juma</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <h2>Welcome, Mrisho!</h2>
+                <p>Monday, 19 February 2026</p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Current GPA</span>
+                        <div class="stat-icon blue">
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">3.8</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>↑ 0.2 from last sem</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Attendance</span>
+                        <div class="stat-icon green">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">92%</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>↑ 3% this month</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Assignments</span>
+                        <div class="stat-icon purple">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">4</div>
+                    <div class="stat-change negative">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>2 due this week</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Fee Balance</span>
+                        <div class="stat-icon yellow">
+                            <i class="fas fa-money-bill"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">TZS 450,000</div>
+                    <div class="stat-change negative">
+                        <i class="fas fa-clock"></i>
+                        <span>Due in 14 days</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="section-title">
+                    <span>Quick Actions</span>
+                </div>
+                <div class="actions-grid">
+                    <div class="action-card">
+                        <i class="fas fa-download"></i>
+                        <span>Download Results</span>
+                    </div>
+                    <div class="action-card">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>Pay Fees</span>
+                    </div>
+                    <div class="action-card">
+                        <i class="fas fa-book"></i>
+                        <span>Library</span>
+                    </div>
+                    <div class="action-card">
+                        <i class="fas fa-video"></i>
+                        <span>Virtual Class</span>
+                    </div>
+                    <div class="action-card">
+                        <i class="fas fa-print"></i>
+                        <span>Print ID</span>
+                    </div>
+                    <div class="action-card">
+                        <i class="fas fa-calendar-plus"></i>
+                        <span>Book Appointment</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Grade Performance</h3>
+                        <span class="chart-period">This Semester</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="gradeChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Attendance Trend</h3>
+                        <span class="chart-period">Last 6 Months</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="attendanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Courses -->
+            <div class="section-title">
+                <span>Current Courses</span>
+                <a href="#" style="font-size: 0.9rem; color: #4f46e5;">View All</a>
+            </div>
+
+            <div class="courses-grid">
+                <div class="course-card">
+                    <div class="course-header">
+                        <span class="course-code">CS101</span>
+                        <span class="course-progress-badge high">75%</span>
+                    </div>
+                    <h3 class="course-title">Introduction to Programming</h3>
+                    <p class="course-instructor">
+                        <i class="fas fa-user"></i>
+                        Dr. Sarah Mushi
+                    </p>
+                    <div class="progress-info">
+                        <span>Progress</span>
+                        <span>6/8 Topics</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 75%"></div>
+                    </div>
+                    <div class="course-actions">
+                        <button class="course-action">
+                            <i class="fas fa-book-open"></i>
+                            Materials
+                        </button>
+                        <button class="course-action">
+                            <i class="fas fa-tasks"></i>
+                            Assignments
+                        </button>
+                    </div>
+                </div>
+
+                <div class="course-card">
+                    <div class="course-header">
+                        <span class="course-code">CS201</span>
+                        <span class="course-progress-badge medium">60%</span>
+                    </div>
+                    <h3 class="course-title">Data Structures</h3>
+                    <p class="course-instructor">
+                        <i class="fas fa-user"></i>
+                        Prof. Juma Ali
+                    </p>
+                    <div class="progress-info">
+                        <span>Progress</span>
+                        <span>5/8 Topics</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 60%"></div>
+                    </div>
+                    <div class="course-actions">
+                        <button class="course-action">
+                            <i class="fas fa-book-open"></i>
+                            Materials
+                        </button>
+                        <button class="course-action">
+                            <i class="fas fa-tasks"></i>
+                            Assignments
+                        </button>
+                    </div>
+                </div>
+
+                <div class="course-card">
+                    <div class="course-header">
+                        <span class="course-code">CS301</span>
+                        <span class="course-progress-badge low">40%</span>
+                    </div>
+                    <h3 class="course-title">Database Systems</h3>
+                    <p class="course-instructor">
+                        <i class="fas fa-user"></i>
+                        Dr. Fix Agency
+                    </p>
+                    <div class="progress-info">
+                        <span>Progress</span>
+                        <span>3/8 Topics</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 40%"></div>
+                    </div>
+                    <div class="course-actions">
+                        <button class="course-action">
+                            <i class="fas fa-book-open"></i>
+                            Materials
+                        </button>
+                        <button class="course-action">
+                            <i class="fas fa-tasks"></i>
+                            Assignments
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Events and Activities -->
+            <div class="events-section">
+                <div class="events-list">
+                    <div class="section-title">
+                        <span>Upcoming Events</span>
+                        <a href="#" style="font-size: 0.9rem; color: #4f46e5;">View Calendar</a>
+                    </div>
+
+                    <div class="event-item">
+                        <div class="event-date">
+                            <span class="day">25</span>
+                            <span class="month">FEB</span>
+                        </div>
+                        <div class="event-details">
+                            <h4>Midterm Examination - CS101</h4>
+                            <p><i class="fas fa-clock"></i> 9:00 AM - 11:00 AM</p>
+                            <p><i class="fas fa-map-marker-alt"></i> Room 301, Block B</p>
+                            <span class="event-badge">Exam</span>
+                        </div>
+                    </div>
+
+                    <div class="event-item">
+                        <div class="event-date">
+                            <span class="day">28</span>
+                            <span class="month">FEB</span>
+                        </div>
+                        <div class="event-details">
+                            <h4>Project Submission - CS201</h4>
+                            <p><i class="fas fa-clock"></i> 5:00 PM Deadline</p>
+                            <p><i class="fas fa-globe"></i> Online Submission</p>
+                            <span class="event-badge">Assignment</span>
+                        </div>
+                    </div>
+
+                    <div class="event-item">
+                        <div class="event-date">
+                            <span class="day">05</span>
+                            <span class="month">MAR</span>
+                        </div>
+                        <div class="event-details">
+                            <h4>Career Fair 2026</h4>
+                            <p><i class="fas fa-clock"></i> 10:00 AM - 4:00 PM</p>
+                            <p><i class="fas fa-map-marker-alt"></i> Function Hall</p>
+                            <span class="event-badge">Event</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="activities-list">
+                    <div class="section-title">
+                        <span>Recent Activities</span>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon grade">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="activity-details">
+                            <p>Grade posted for CS101 Assignment</p>
+                            <span class="activity-time">5 minutes ago</span>
+                        </div>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon assignment">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="activity-details">
+                            <p>New assignment: Database Project</p>
+                            <span class="activity-time">2 hours ago</span>
+                        </div>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon fee">
+                            <i class="fas fa-money-bill"></i>
+                        </div>
+                        <div class="activity-details">
+                            <p>Fee payment reminder</p>
+                            <span class="activity-time">1 day ago</span>
+                        </div>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon event">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <div class="activity-details">
+                            <p>Career fair registration opened</p>
+                            <span class="activity-time">2 days ago</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js Scripts -->
+    <script>
+        // Grade Chart
+        const gradeCtx = document.getElementById('gradeChart').getContext('2d');
+        new Chart(gradeCtx, {
+            type: 'bar',
+            data: {
+                labels: ['CS101', 'CS201', 'CS301', 'CS401', 'CS501'],
+                datasets: [{
+                    label: 'Grades',
+                    data: [85, 78, 92, 88, 75],
+                    backgroundColor: '#4f46e5',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+
+        // Attendance Chart
+        const attendanceCtx = document.getElementById('attendanceChart').getContext('2d');
+        new Chart(attendanceCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Attendance %',
+                    data: [85, 90, 88, 92, 87, 95],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

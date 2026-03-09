@@ -1,0 +1,2517 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Portal - Digital Library | University Ecosystem</title>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #818cf8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light: #f3f4f6;
+            --white: #ffffff;
+            --success: #10b981;
+            --library-primary: #8b5cf6;
+            --library-secondary: #ec4899;
+            --library-accent: #06b6d4;
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-success: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            --gradient-warning: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            --gradient-library: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 30px rgba(0,0,0,0.15);
+            --radius: 12px;
+            --radius-lg: 20px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f5f9;
+            color: var(--dark);
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.2);
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .sidebar-header .logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--library-primary), var(--library-secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            box-shadow: 0 10px 20px rgba(139,92,246,0.3);
+        }
+
+        .sidebar-header .logo i {
+            font-size: 2rem;
+            color: white;
+        }
+
+        .sidebar-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            color: #94a3b8;
+        }
+
+        .user-info {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, var(--library-primary), var(--library-secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            border: 3px solid rgba(255,255,255,0.2);
+        }
+
+        .user-details h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-details p {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            color: #94a3b8;
+        }
+
+        .nav-menu {
+            padding: 1.5rem 0;
+        }
+
+        .nav-item {
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: rgba(255,255,255,0.7);
+            transition: all 0.3s;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(139,92,246,0.2);
+            color: white;
+            border-left-color: var(--library-primary);
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item span {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .nav-item .badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+            background: #f8fafc;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .page-title h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--library-primary), var(--library-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .breadcrumb a {
+            color: var(--gray);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--library-primary);
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .action-btn {
+            position: relative;
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            background: var(--light);
+            color: var(--library-primary);
+            transform: scale(1.1);
+        }
+
+        .action-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--danger);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            transition: all 0.3s;
+            background: var(--light);
+        }
+
+        .user-dropdown:hover {
+            background: #e5e7eb;
+        }
+
+        .user-dropdown img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .user-dropdown span {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            border: 1px solid rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--library-primary), var(--library-secondary));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.purple {
+            background: #ede9fe;
+            color: var(--library-primary);
+        }
+
+        .stat-icon.pink {
+            background: #fce7f3;
+            color: var(--library-secondary);
+        }
+
+        .stat-icon.blue {
+            background: #dbeafe;
+            color: var(--library-accent);
+        }
+
+        .stat-icon.green {
+            background: #d1fae5;
+            color: var(--secondary);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stat-change.positive {
+            color: var(--secondary);
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        /* Welcome Banner */
+        .welcome-banner {
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .welcome-text h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-text p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .library-card-number {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .welcome-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Search Section */
+        .search-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .search-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .search-header h3 i {
+            color: var(--library-primary);
+        }
+
+        .search-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-left: auto;
+        }
+
+        .search-tab {
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            border: 1px solid #e5e7eb;
+            background: transparent;
+            color: var(--gray);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .search-tab:hover {
+            border-color: var(--library-primary);
+            color: var(--library-primary);
+        }
+
+        .search-tab.active {
+            background: var(--library-primary);
+            border-color: var(--library-primary);
+            color: white;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-input-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: var(--light);
+            border-radius: 50px;
+            padding: 0.5rem 1.5rem;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .search-input-wrapper:focus-within {
+            border-color: var(--library-primary);
+            background: white;
+        }
+
+        .search-input-wrapper i {
+            color: var(--gray);
+            margin-right: 0.5rem;
+        }
+
+        .search-input-wrapper input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        .search-filters {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 0.5rem 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 30px;
+            background: white;
+            color: var(--dark);
+            font-size: 0.9rem;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .filter-select:focus {
+            border-color: var(--library-primary);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .quick-action-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .quick-action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--library-primary);
+        }
+
+        .quick-action-card i {
+            font-size: 2rem;
+            color: var(--library-primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .quick-action-card span {
+            display: block;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .quick-action-card small {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-header h3 i {
+            color: var(--library-primary);
+            font-size: 1.4rem;
+        }
+
+        .view-all {
+            color: var(--library-primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .view-all:hover {
+            color: var(--library-secondary);
+            transform: translateX(5px);
+        }
+
+        /* Featured Books */
+        .featured-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            border: 1px solid #e5e7eb;
+            position: relative;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--library-primary);
+        }
+
+        .book-cover {
+            height: 200px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .book-cover i {
+            font-size: 4rem;
+            color: rgba(255,255,255,0.3);
+        }
+
+        .book-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: rgba(255,255,255,0.9);
+            color: var(--library-primary);
+        }
+
+        .book-info {
+            padding: 1rem;
+        }
+
+        .book-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            font-size: 1rem;
+        }
+
+        .book-author {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 0.5rem;
+        }
+
+        .book-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+        }
+
+        .book-rating {
+            color: #fbbf24;
+        }
+
+        .book-status {
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .status-available {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-borrowed {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .status-reserved {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .book-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .btn-book {
+            flex: 1;
+            padding: 0.4rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+
+        .btn-borrow {
+            background: var(--library-primary);
+            color: white;
+        }
+
+        .btn-borrow:hover {
+            background: #7c3aed;
+        }
+
+        .btn-reserve {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .btn-reserve:hover {
+            background: #e5e7eb;
+        }
+
+        /* Borrowed Books */
+        .borrowed-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .borrowed-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .borrowed-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: var(--radius);
+            border-left: 4px solid;
+        }
+
+        .borrowed-item.urgent {
+            border-left-color: var(--danger);
+        }
+
+        .borrowed-item.warning {
+            border-left-color: var(--warning);
+        }
+
+        .borrowed-item.normal {
+            border-left-color: var(--library-primary);
+        }
+
+        .borrowed-cover {
+            width: 50px;
+            height: 70px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255,255,255,0.5);
+            font-size: 1.5rem;
+        }
+
+        .borrowed-info {
+            flex: 1;
+        }
+
+        .borrowed-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .borrowed-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .borrowed-due {
+            text-align: right;
+        }
+
+        .due-date {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .due-label {
+            font-size: 0.7rem;
+            color: var(--gray);
+        }
+
+        .borrowed-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* E-Resources */
+        .eresources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .eresource-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid #e5e7eb;
+        }
+
+        .eresource-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--library-primary);
+        }
+
+        .eresource-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 0.75rem;
+        }
+
+        .eresource-icon.pdf {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .eresource-icon.ebook {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .eresource-icon.journal {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .eresource-icon.video {
+            background: #f3e8ff;
+            color: #7c3aed;
+        }
+
+        .eresource-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .eresource-count {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        /* Digital Archive */
+        .archive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .archive-item {
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+        }
+
+        .archive-item:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .archive-year {
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .archive-content {
+            padding: 1rem;
+        }
+
+        .archive-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .archive-count {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        /* Library Hours */
+        .hours-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .hours-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hours-header i {
+            color: var(--library-primary);
+            font-size: 1.5rem;
+        }
+
+        .hours-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .hours-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .hours-item:last-child {
+            border-bottom: none;
+        }
+
+        .hours-day {
+            font-weight: 500;
+        }
+
+        .hours-time {
+            color: var(--library-primary);
+            font-weight: 600;
+        }
+
+        .hours-note {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background: #f3f4f6;
+            border-radius: 6px;
+        }
+
+        /* Library News */
+        .news-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .news-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .news-item:last-child {
+            border-bottom: none;
+        }
+
+        .news-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .news-date {
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-bottom: 0.5rem;
+        }
+
+        .news-excerpt {
+            font-size: 0.85rem;
+            color: var(--gray);
+            line-height: 1.5;
+        }
+
+        /* Charts Row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .chart-header h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-header h4 i {
+            color: var(--library-primary);
+        }
+
+        .chart-period {
+            padding: 0.25rem 0.75rem;
+            background: var(--light);
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .chart-container {
+            height: 200px;
+            position: relative;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .modal-content.large {
+            max-width: 800px;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, var(--library-primary), var(--library-secondary));
+            color: white;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .close-modal {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        /* Book Details */
+        .book-detail-cover {
+            width: 150px;
+            height: 200px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: rgba(255,255,255,0.3);
+            margin: 0 auto 1.5rem;
+        }
+
+        .book-detail-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-row {
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-value {
+            font-weight: 600;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--library-primary);
+            box-shadow: 0 0 0 3px rgba(139,92,246,0.1);
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--library-primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: #7c3aed;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            transform: translateY(-2px);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+
+        .toast {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideInRight 0.3s ease-out;
+            border-left: 4px solid;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left-color: var(--success);
+        }
+
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        .toast.info {
+            border-left-color: var(--info);
+        }
+
+        .toast i {
+            font-size: 1.25rem;
+        }
+
+        .toast.success i {
+            color: var(--success);
+        }
+
+        .toast.warning i {
+            color: var(--warning);
+        }
+
+        .toast.error i {
+            color: var(--danger);
+        }
+
+        .toast.info i {
+            color: var(--info);
+        }
+
+        .toast-message {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        .toast-close {
+            background: transparent;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .sidebar-header h3,
+            .sidebar-header p,
+            .user-details,
+            .nav-item span {
+                display: none;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 1rem;
+            }
+
+            .nav-item i {
+                font-size: 1.3rem;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+
+            .welcome-banner {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .books-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+            }
+
+            .modal-footer button {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .eresources-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .archive-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .borrowed-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .borrowed-actions {
+                width: 100%;
+            }
+
+            .borrowed-actions button {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-book"></i>
+                </div>
+                <h3>University Ecosystem</h3>
+                <p>Library Portal</p>
+            </div>
+
+            <div class="user-info">
+                <div class="user-avatar">JM</div>
+                <div class="user-details">
+                    <h4>Juma Mohamed</h4>
+                    <p>STU/2024/001</p>
+                </div>
+            </div>
+
+            <div class="nav-menu">
+                <div class="nav-item active">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-search"></i>
+                    <span>Catalog</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-book-open"></i>
+                    <span>My Borrowed</span>
+                    <span class="badge">3</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-clock"></i>
+                    <span>Reservations</span>
+                    <span class="badge">1</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-globe"></i>
+                    <span>E-Resources</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-archive"></i>
+                    <span>Digital Archive</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-history"></i>
+                    <span>Borrowing History</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-coins"></i>
+                    <span>Fines</span>
+                    <span class="badge">TZS 5,000</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-bookmark"></i>
+                    <span>Bookmarks</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>Messages</span>
+                    <span class="badge">2</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <div>
+                        <h2>Library Management System</h2>
+                        <div class="breadcrumb">
+                            <a href="#">Home</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <a href="#">Library</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <span>Dashboard</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="top-bar-actions">
+                    <button class="action-btn" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="action-badge">5</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-envelope"></i>
+                        <span class="action-badge">2</span>
+                    </button>
+                    <div class="user-dropdown">
+                        <img src="https://randomuser.me/api/portraits/men/1.jpg" alt="Profile">
+                        <span>Juma M.</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <div class="welcome-text">
+                    <h2>Karibu kwenye Maktaba</h2>
+                    <p>Jumatatu, 19 Februari 2026 • 📚 15,234 vitabu vipo</p>
+                </div>
+                <div class="library-card-number">
+                    <i class="fas fa-id-card"></i> LIB/2024/001
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Borrowed Books</span>
+                        <div class="stat-icon purple">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">3</div>
+                    <div class="stat-change">
+                        <span>2 due this week</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Reservations</span>
+                        <div class="stat-icon pink">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">1</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Ready for pickup</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Fines Due</span>
+                        <div class="stat-icon blue">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">TZS 5,000</div>
+                    <div class="stat-change negative">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>Pay before Mar 1</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">E-Resources</span>
+                        <div class="stat-icon green">
+                            <i class="fas fa-globe"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">245</div>
+                    <div class="stat-change">
+                        <span>Available online</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Section -->
+            <div class="search-section">
+                <div class="search-header">
+                    <h3>
+                        <i class="fas fa-search"></i>
+                        Tafuta Vitabu na Rasilimali
+                    </h3>
+                    <div class="search-tabs">
+                        <button class="search-tab active" onclick="filterSearch('all')">All</button>
+                        <button class="search-tab" onclick="filterSearch('books')">Books</button>
+                        <button class="search-tab" onclick="filterSearch('journals')">Journals</button>
+                        <button class="search-tab" onclick="filterSearch('theses')">Theses</button>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <div class="search-input-wrapper">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Tafuta kwa jina la kitabu, mwandishi, au ISBN..." id="searchInput" onkeyup="searchCatalog()">
+                    </div>
+                    <button class="btn-primary" onclick="advancedSearch()">
+                        <i class="fas fa-sliders-h"></i>
+                        Advanced
+                    </button>
+                </div>
+
+                <div class="search-filters">
+                    <select class="filter-select">
+                        <option>Category yoyote</option>
+                        <option>Computer Science</option>
+                        <option>Mathematics</option>
+                        <option>Physics</option>
+                        <option>Literature</option>
+                        <option>History</option>
+                    </select>
+                    <select class="filter-select">
+                        <option>Language yoyote</option>
+                        <option>Kiswahili</option>
+                        <option>English</option>
+                        <option>French</option>
+                    </select>
+                    <select class="filter-select">
+                        <option>Year yoyote</option>
+                        <option>2024</option>
+                        <option>2023</option>
+                        <option>2022</option>
+                        <option>2021</option>
+                    </select>
+                    <select class="filter-select">
+                        <option>Availability yoyote</option>
+                        <option>Inapatikana</option>
+                        <option>Imeazimwa</option>
+                        <option>E-Resource</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="quick-action-card" onclick="scanQR()">
+                    <i class="fas fa-qrcode"></i>
+                    <span>Scan QR Code</span>
+                    <small>Fast borrowing</small>
+                </div>
+                <div class="quick-action-card" onclick="reserveSeat()">
+                    <i class="fas fa-chair"></i>
+                    <span>Reserve Seat</span>
+                    <small>Study spaces</small>
+                </div>
+                <div class="quick-action-card" onclick="payFines()">
+                    <i class="fas fa-coins"></i>
+                    <span>Pay Fines</span>
+                    <small>TZS 5,000 due</small>
+                </div>
+                <div class="quick-action-card" onclick="requestBook()">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Request Book</span>
+                    <small>Not in catalog</small>
+                </div>
+                <div class="quick-action-card" onclick="extendBorrowing()">
+                    <i class="fas fa-clock"></i>
+                    <span>Extend Loan</span>
+                    <small>Renew books</small>
+                </div>
+            </div>
+
+            <!-- Main Grid -->
+            <div class="main-grid">
+                <!-- Left Column - Featured & Borrowed -->
+                <div>
+                    <!-- Featured Books -->
+                    <div class="featured-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-star"></i>
+                                Featured Books
+                            </h3>
+                            <a href="#" class="view-all">
+                                View All <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="books-grid">
+                            <div class="book-card" onclick="viewBookDetails('Clean Code')">
+                                <div class="book-cover">
+                                    <i class="fas fa-book"></i>
+                                    <span class="book-badge">New</span>
+                                </div>
+                                <div class="book-info">
+                                    <div class="book-title">Clean Code</div>
+                                    <div class="book-author">Robert Martin</div>
+                                    <div class="book-meta">
+                                        <span class="book-rating">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star-half-alt"></i>
+                                        </span>
+                                        <span class="book-status status-available">Available</span>
+                                    </div>
+                                    <div class="book-actions">
+                                        <button class="btn-book btn-borrow" onclick="borrowBook(event, 'Clean Code')">
+                                            <i class="fas fa-hand-holding"></i>
+                                            Borrow
+                                        </button>
+                                        <button class="btn-book btn-reserve" onclick="reserveBook(event, 'Clean Code')">
+                                            <i class="fas fa-clock"></i>
+                                            Hold
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="book-card" onclick="viewBookDetails('Design Patterns')">
+                                <div class="book-cover">
+                                    <i class="fas fa-book"></i>
+                                    <span class="book-badge">Bestseller</span>
+                                </div>
+                                <div class="book-info">
+                                    <div class="book-title">Design Patterns</div>
+                                    <div class="book-author">Erich Gamma</div>
+                                    <div class="book-meta">
+                                        <span class="book-rating">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                        </span>
+                                        <span class="book-status status-borrowed">Borrowed</span>
+                                    </div>
+                                    <div class="book-actions">
+                                        <button class="btn-book btn-reserve" onclick="reserveBook(event, 'Design Patterns')">
+                                            <i class="fas fa-clock"></i>
+                                            Reserve
+                                        </button>
+                                        <button class="btn-book btn-reserve" onclick="addToWaitlist(event, 'Design Patterns')">
+                                            <i class="fas fa-list"></i>
+                                            Waitlist
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="book-card" onclick="viewBookDetails('Introduction to Algorithms')">
+                                <div class="book-cover">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                                <div class="book-info">
+                                    <div class="book-title">Introduction to Algorithms</div>
+                                    <div class="book-author">CLRS</div>
+                                    <div class="book-meta">
+                                        <span class="book-rating">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                        </span>
+                                        <span class="book-status status-available">Available</span>
+                                    </div>
+                                    <div class="book-actions">
+                                        <button class="btn-book btn-borrow" onclick="borrowBook(event, 'Introduction to Algorithms')">
+                                            <i class="fas fa-hand-holding"></i>
+                                            Borrow
+                                        </button>
+                                        <button class="btn-book btn-reserve" onclick="reserveBook(event, 'Introduction to Algorithms')">
+                                            <i class="fas fa-clock"></i>
+                                            Hold
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="book-card" onclick="viewBookDetails('The Pragmatic Programmer')">
+                                <div class="book-cover">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                                <div class="book-info">
+                                    <div class="book-title">The Pragmatic Programmer</div>
+                                    <div class="book-author">David Thomas</div>
+                                    <div class="book-meta">
+                                        <span class="book-rating">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star-half-alt"></i>
+                                        </span>
+                                        <span class="book-status status-reserved">Reserved</span>
+                                    </div>
+                                    <div class="book-actions">
+                                        <button class="btn-book btn-reserve" onclick="addToWaitlist(event, 'The Pragmatic Programmer')">
+                                            <i class="fas fa-list"></i>
+                                            Waitlist
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Borrowed Books -->
+                    <div class="borrowed-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-hand-holding"></i>
+                                Vitabu Nilivyoazima
+                            </h3>
+                            <a href="#" class="view-all">
+                                View All <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="borrowed-list">
+                            <div class="borrowed-item urgent">
+                                <div class="borrowed-cover">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                                <div class="borrowed-info">
+                                    <div class="borrowed-title">Clean Code</div>
+                                    <div class="borrowed-meta">
+                                        <span><i class="fas fa-user"></i> Robert Martin</span>
+                                        <span><i class="fas fa-hashtag"></i> QA76.6 .M37</span>
+                                    </div>
+                                </div>
+                                <div class="borrowed-due">
+                                    <div class="due-date">Due Today</div>
+                                    <div class="due-label">Return by 5:00 PM</div>
+                                </div>
+                                <div class="borrowed-actions">
+                                    <button class="btn-book btn-borrow" onclick="returnBook('Clean Code')">
+                                        <i class="fas fa-undo"></i> Return
+                                    </button>
+                                    <button class="btn-book btn-reserve" onclick="extendBook('Clean Code')">
+                                        <i class="fas fa-clock"></i> Extend
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="borrowed-item warning">
+                                <div class="borrowed-cover">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                                <div class="borrowed-info">
+                                    <div class="borrowed-title">Design Patterns</div>
+                                    <div class="borrowed-meta">
+                                        <span><i class="fas fa-user"></i> Erich Gamma</span>
+                                        <span><i class="fas fa-hashtag"></i> QA76.64 .D47</span>
+                                    </div>
+                                </div>
+                                <div class="borrowed-due">
+                                    <div class="due-date">Due in 2 days</div>
+                                    <div class="due-label">Feb 21, 2026</div>
+                                </div>
+                                <div class="borrowed-actions">
+                                    <button class="btn-book btn-reserve" onclick="extendBook('Design Patterns')">
+                                        <i class="fas fa-clock"></i> Extend
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="borrowed-item normal">
+                                <div class="borrowed-cover">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                                <div class="borrowed-info">
+                                    <div class="borrowed-title">Introduction to Algorithms</div>
+                                    <div class="borrowed-meta">
+                                        <span><i class="fas fa-user"></i> CLRS</span>
+                                        <span><i class="fas fa-hashtag"></i> QA76.6 .C67</span>
+                                    </div>
+                                </div>
+                                <div class="borrowed-due">
+                                    <div class="due-date">Due in 2 weeks</div>
+                                    <div class="due-label">Mar 5, 2026</div>
+                                </div>
+                                <div class="borrowed-actions">
+                                    <button class="btn-book btn-reserve" onclick="extendBook('Introduction to Algorithms')">
+                                        <i class="fas fa-clock"></i> Extend
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column - E-Resources & Info -->
+                <div>
+                    <!-- E-Resources -->
+                    <div class="borrowed-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-globe"></i>
+                                E-Resources
+                            </h3>
+                            <a href="#" class="view-all">
+                                Browse <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="eresources-grid">
+                            <div class="eresource-card" onclick="accessEResource('IEEE')">
+                                <div class="eresource-icon pdf">
+                                    <i class="fas fa-file-pdf"></i>
+                                </div>
+                                <div class="eresource-name">IEEE Journals</div>
+                                <div class="eresource-count">2,345 articles</div>
+                            </div>
+
+                            <div class="eresource-card" onclick="accessEResource('Springer')">
+                                <div class="eresource-icon ebook">
+                                    <i class="fas fa-book-open"></i>
+                                </div>
+                                <div class="eresource-name">SpringerLink</div>
+                                <div class="eresource-count">1,892 e-books</div>
+                            </div>
+
+                            <div class="eresource-card" onclick="accessEResource('ACM')">
+                                <div class="eresource-icon journal">
+                                    <i class="fas fa-newspaper"></i>
+                                </div>
+                                <div class="eresource-name">ACM Digital</div>
+                                <div class="eresource-count">5,678 papers</div>
+                            </div>
+
+                            <div class="eresource-card" onclick="accessEResource('ProQuest')">
+                                <div class="eresource-icon video">
+                                    <i class="fas fa-video"></i>
+                                </div>
+                                <div class="eresource-name">ProQuest</div>
+                                <div class="eresource-count">892 theses</div>
+                            </div>
+
+                            <div class="eresource-card" onclick="accessEResource('JSTOR')">
+                                <div class="eresource-icon pdf">
+                                    <i class="fas fa-archive"></i>
+                                </div>
+                                <div class="eresource-name">JSTOR</div>
+                                <div class="eresource-count">12,456 articles</div>
+                            </div>
+
+                            <div class="eresource-card" onclick="accessEResource('Oxford')">
+                                <div class="eresource-icon ebook">
+                                    <i class="fas fa-university"></i>
+                                </div>
+                                <div class="eresource-name">Oxford Journals</div>
+                                <div class="eresource-count">3,201 articles</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Digital Archive -->
+                    <div class="borrowed-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-archive"></i>
+                                Digital Archive
+                            </h3>
+                            <a href="#" class="view-all">
+                                Explore <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="archive-grid">
+                            <div class="archive-item" onclick="viewArchive('2026')">
+                                <div class="archive-year">2026</div>
+                                <div class="archive-content">
+                                    <div class="archive-title">Past Exams</div>
+                                    <div class="archive-count">45 documents</div>
+                                </div>
+                            </div>
+
+                            <div class="archive-item" onclick="viewArchive('2025')">
+                                <div class="archive-year">2025</div>
+                                <div class="archive-content">
+                                    <div class="archive-title">Research Papers</div>
+                                    <div class="archive-count">128 papers</div>
+                                </div>
+                            </div>
+
+                            <div class="archive-item" onclick="viewArchive('2024')">
+                                <div class="archive-year">2024</div>
+                                <div class="archive-content">
+                                    <div class="archive-title">Theses</div>
+                                    <div class="archive-count">67 theses</div>
+                                </div>
+                            </div>
+
+                            <div class="archive-item" onclick="viewArchive('2023')">
+                                <div class="archive-year">2023</div>
+                                <div class="archive-content">
+                                    <div class="archive-title">Journals</div>
+                                    <div class="archive-count">234 issues</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Library Hours -->
+                    <div class="hours-card">
+                        <div class="hours-header">
+                            <i class="fas fa-clock"></i>
+                            <h4>Library Hours</h4>
+                        </div>
+                        <div class="hours-list">
+                            <div class="hours-item">
+                                <span class="hours-day">Monday - Friday</span>
+                                <span class="hours-time">8:00 AM - 10:00 PM</span>
+                            </div>
+                            <div class="hours-item">
+                                <span class="hours-day">Saturday</span>
+                                <span class="hours-time">9:00 AM - 6:00 PM</span>
+                            </div>
+                            <div class="hours-item">
+                                <span class="hours-day">Sunday</span>
+                                <span class="hours-time">12:00 PM - 8:00 PM</span>
+                            </div>
+                            <div class="hours-item">
+                                <span class="hours-day">Public Holidays</span>
+                                <span class="hours-time">Closed</span>
+                            </div>
+                        </div>
+                        <div class="hours-note">
+                            <i class="fas fa-info-circle"></i>
+                            24/7 E-Resources available online
+                        </div>
+                    </div>
+
+                    <!-- Library News -->
+                    <div class="news-card">
+                        <div class="hours-header">
+                            <i class="fas fa-newspaper"></i>
+                            <h4>Library News</h4>
+                        </div>
+                        <div class="news-item">
+                            <div class="news-title">New Books Arrived</div>
+                            <div class="news-date">Feb 18, 2026</div>
+                            <div class="news-excerpt">50 new computer science books now available...</div>
+                        </div>
+                        <div class="news-item">
+                            <div class="news-title">Extended Hours During Exams</div>
+                            <div class="news-date">Feb 15, 2026</div>
+                            <div class="news-excerpt">Library open until midnight starting next week...</div>
+                        </div>
+                        <div class="news-item">
+                            <div class="news-title">IEEE Workshop</div>
+                            <div class="news-date">Feb 10, 2026</div>
+                            <div class="news-excerpt">Learn how to access IEEE journals effectively...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-pie"></i>
+                            Popular Categories
+                        </h4>
+                        <span class="chart-period">This Month</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-line"></i>
+                            Borrowing Trend
+                        </h4>
+                        <span class="chart-period">Last 7 Days</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="borrowingChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-bar"></i>
+                            Top Authors
+                        </h4>
+                        <span class="chart-period">This Semester</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="authorsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Book Details Modal -->
+    <div class="modal" id="bookModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-book"></i>
+                    Book Details
+                </h3>
+                <button class="close-modal" onclick="closeModal('bookModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="book-detail-cover">
+                    <i class="fas fa-book"></i>
+                </div>
+                
+                <div class="book-detail-info">
+                    <div class="detail-row">
+                        <div class="detail-label">Title</div>
+                        <div class="detail-value" id="modalBookTitle">Clean Code</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Author</div>
+                        <div class="detail-value" id="modalBookAuthor">Robert Martin</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">ISBN</div>
+                        <div class="detail-value">978-0132350884</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Publisher</div>
+                        <div class="detail-value">Prentice Hall</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Year</div>
+                        <div class="detail-value">2008</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Category</div>
+                        <div class="detail-value">Computer Science</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Location</div>
+                        <div class="detail-value">3rd Floor, Shelf 42</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Status</div>
+                        <div class="detail-value">
+                            <span class="book-status status-available">Available</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <p style="color: var(--gray); line-height: 1.6;">
+                        Even bad code can function. But if code isn't clean, it can bring a development organization to its knees. 
+                        Every year, countless hours and significant resources are lost because of poorly written code. But it doesn't have to be that way.
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('bookModal')">Close</button>
+                <button class="btn-primary" onclick="borrowFromModal()">
+                    <i class="fas fa-hand-holding"></i>
+                    Borrow Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Chart Initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            // Category Chart
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            new Chart(categoryCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Computer Science', 'Mathematics', 'Physics', 'Literature', 'History'],
+                    datasets: [{
+                        data: [45, 20, 15, 12, 8],
+                        backgroundColor: ['#8b5cf6', '#ec4899', '#06b6d4', '#10b981', '#f59e0b'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            // Borrowing Trend Chart
+            const borrowingCtx = document.getElementById('borrowingChart').getContext('2d');
+            new Chart(borrowingCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Borrowed Books',
+                        data: [23, 28, 25, 32, 35, 18, 12],
+                        borderColor: '#8b5cf6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Authors Chart
+            const authorsCtx = document.getElementById('authorsChart').getContext('2d');
+            new Chart(authorsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Martin', 'Gamma', 'CLRS', 'Thomas', 'Knuth'],
+                    datasets: [{
+                        label: 'Borrows',
+                        data: [45, 38, 32, 28, 25],
+                        backgroundColor: '#8b5cf6',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        });
+
+        // Search Functions
+        function searchCatalog() {
+            const searchTerm = document.getElementById('searchInput').value;
+            showToast(`Searching for "${searchTerm}"...`, 'info');
+        }
+
+        function filterSearch(filter) {
+            const tabs = document.querySelectorAll('.search-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            showToast(`Showing ${filter} results`, 'info');
+        }
+
+        function advancedSearch() {
+            showToast('Opening advanced search...', 'info');
+        }
+
+        // Book Functions
+        function viewBookDetails(bookTitle) {
+            document.getElementById('modalBookTitle').textContent = bookTitle;
+            document.getElementById('bookModal').classList.add('active');
+        }
+
+        function borrowBook(event, bookTitle) {
+            event.stopPropagation();
+            showToast(`Borrowing "${bookTitle}"...`, 'success');
+            setTimeout(() => {
+                showToast(`"${bookTitle}" added to your borrowed list`, 'success');
+            }, 2000);
+        }
+
+        function reserveBook(event, bookTitle) {
+            event.stopPropagation();
+            showToast(`Reserving "${bookTitle}"...`, 'info');
+            setTimeout(() => {
+                showToast(`"${bookTitle}" reserved. You'll be notified when available.`, 'success');
+            }, 2000);
+        }
+
+        function addToWaitlist(event, bookTitle) {
+            event.stopPropagation();
+            showToast(`Added to waitlist for "${bookTitle}"`, 'info');
+        }
+
+        function returnBook(bookTitle) {
+            showToast(`Returning "${bookTitle}"...`, 'info');
+            setTimeout(() => {
+                showToast(`"${bookTitle}" returned successfully`, 'success');
+            }, 2000);
+        }
+
+        function extendBook(bookTitle) {
+            showToast(`Extending loan for "${bookTitle}"...`, 'info');
+            setTimeout(() => {
+                showToast(`Loan extended for 7 more days`, 'success');
+            }, 2000);
+        }
+
+        function borrowFromModal() {
+            const bookTitle = document.getElementById('modalBookTitle').textContent;
+            borrowBook(event, bookTitle);
+            closeModal('bookModal');
+        }
+
+        // E-Resource Functions
+        function accessEResource(resource) {
+            showToast(`Accessing ${resource}...`, 'info');
+            setTimeout(() => {
+                showToast(`Connected to ${resource}`, 'success');
+            }, 2000);
+        }
+
+        // Archive Functions
+        function viewArchive(year) {
+            showToast(`Loading ${year} archive...`, 'info');
+        }
+
+        // Quick Actions
+        function scanQR() {
+            showToast('Opening QR scanner...', 'info');
+        }
+
+        function reserveSeat() {
+            showToast('Opening seat reservation...', 'info');
+        }
+
+        function payFines() {
+            showToast('Redirecting to payment portal...', 'info');
+        }
+
+        function requestBook() {
+            showToast('Opening book request form...', 'info');
+        }
+
+        function extendBorrowing() {
+            showToast('Loading your borrowed books...', 'info');
+        }
+
+        // Notifications
+        function showNotifications() {
+            showToast('You have 5 unread notifications', 'info');
+        }
+
+        // Toast System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'warning') icon = 'exclamation-triangle';
+            if (type === 'error') icon = 'times-circle';
+            
+            toast.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <div class="toast-message">${message}</div>
+                <button class="toast-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+
+        // Close Modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>

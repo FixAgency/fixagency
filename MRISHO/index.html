@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fix Agency Tech - Technology Solutions</title>
+    <link rel="stylesheet" href="mrisho.css">
+    <link rel="stylesheet" href="mrisho.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="#" class="logo">
+                     Fix Agency Tech
+                </a>
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#projects">Projects</a></li>
+                    <li><a href="#testimonials">Testimonials</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>Transform Your Digital Presence with <span>Fix Agency Tech</span></h1>
+                    <p>We provide cutting-edge technology solutions to help businesses thrive in the digital age. From web development to AI integration, Fix Agency got you covered.</p>
+                    <div class="hero-btns">
+                        <a href="#contact" class="btn btn-primary">Get Started</a>
+                        <a href="#projects" class="btn btn-secondary">Fix Agency Projects</a>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <img src="C:\Users\kado\Desktop\FIX AGENCY PROJECTS\MRISHO\pictures\FB_IMG_1746708841478.jpg" width="500px" height="420px" alt="Tech Solutions">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="section" id="services">
+        <div class="container">
+            <div class="section-title">
+                <h2>Our Services</h2>
+                <p>Fix Agency Team offer a comprehensive suite of technology services to meet your business needs since, it has ensured that all of the customer reuirements are considered from small to large scale business's scope.</p>
+            </div>
+            <div class="services-grid" id="servicesContainer">
+                <!-- Services will be loaded dynamically via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section class="section" id="projects">
+        <div class="container">
+            <div class="section-title">
+                <h2>Our Projects</h2>
+                <p>Check out some of our recent work across different industries.</p>
+            </div>
+            <div class="projects-filter" id="projectsFilter">
+                <!-- Filter buttons will be added dynamically -->
+            </div>
+            <div class="projects-grid" id="projectsContainer">
+                <!-- Projects will be loaded dynamically via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="section" id="testimonials">
+        <div class="container">
+            <div class="section-title">
+                <h2>Client Testimonials</h2>
+                <p>See what our clients have to say about working with us.</p>
+            </div>
+            <div class="testimonials-slider">
+                <div class="testimonial-slide active" id="slide1">
+                    <p>"Fix Agency Tech transformed our outdated website into a modern, responsive platform that increased our conversions by 40%. Their team was professional, creative, and delivered ahead of schedule."</p>
+                    <div class="client-info">
+                        <div class="client-avatar">
+                            <img src="C:\Users\kado\Desktop\FIX AGENCY PROJECTS\MRISHO\pictures\Screenshot_20260209-161243~2.png" alt="Abas-Kado">
+                        </div>
+                        <div>
+                            <h4>Abas Kado</h4>
+                            <p>Student. IFM</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-slide" id="slide2">
+                    <p>"The AI integration solution provided by Fix Agency Tech has automated 70% of our manual processes. Their expertise in machine learning is exceptional, and they were able to understand our unique business needs perfectly."</p>
+                    <div class="client-info">
+                        <div class="client-avatar">
+                            <img src="C:\Users\kado\Desktop\FIX AGENCY PROJECTS\MRISHO\pictures\IMG_0205.jpg"alt="Catherine Kavishe">
+                        </div>
+                        <div>
+                            <h4>Catherine Kavishe</h4>
+                            <p>CEO, Watu Credit </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-slide" id="slide3">
+                    <p>"We hired Fix Agency Tech for a complete digital transformation, and they exceeded our expectations. Their mobile app development team created an intuitive, high-performance application that our customers love."</p>
+                    <div class="client-info">
+                        <div class="client-avatar">
+                            <img src="C:\Users\kado\Desktop\FIX AGENCY PROJECTS\MRISHO\pictures\FB_IMG_1746708841478.jpg" alt="Mrisho-Juma">
+                        </div>
+                        <div>
+                            <h4>Mrisho Juma</h4>
+                            <p>Developer, FixAgency Tech</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="slider-controls" id="sliderControls">
+                    <!-- Slider controls will be added dynamically -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section" id="contact">
+        <div class="container">
+            <div class="section-title">
+                <h2>Get In Touch</h2>
+                <p>Ready to transform your business? Contact us today for a free consultation.</p>
+            </div>
+            <div class="contact-form">
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" placeholder="Enter Your Name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" placeholder="Enter Your Email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="service">Service Interested In</label>
+                        <select id="service" class="form-control" required>
+                            <option value="">Select a service</option>
+                            <option value="web-dev">Web Development</option>
+                            <option value="mobile-app">Mobile App Development</option>
+                            <option value="ai-ml">AI & Machine Learning</option>
+                            <option value="cloud">Cloud Solutions</option>
+                            <option value="consulting">Tech Consulting</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Project Details</label>
+                        <textarea id="message" class="form-control" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <span>Send Message</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-about">
+                    <a href="#" class="footer-logo">
+                        <i class="fas fa-computer"></i> Fix Agency Tech
+                    </a>
+                    <p>We are a technology agency dedicated to help businesses succeed through innovative digital solutions.</p>
+                    <div class="social-links" style="margin-top: 20px;">
+                        <a href="https://www.facebook.com" style="color: rgb(12, 57, 135); margin-right: 15px; font-size: 1.2rem;"><i class="fab fa-facebook"></i></a>
+                        <a href="https://www.twitter.com" style="color: white; margin-right: 15px; font-size: 1.2rem;"><i class="fab fa-twitter"></i></a>
+                        <a href="https://www.linkedin.com" style="color: rgb(177, 133, 24); margin-right: 15px; font-size: 1.2rem;"><i class="fab fa-linkedin"></i></a>
+                        <a href="https://www.instagram.com" style="color: white; margin-right: 15px; font-size: 1.2rem;"><i class="fab fa-instagram"></i></a>
+                        <a href="https://www.youtube.com" style="color: rgb(156, 44, 44); margin-right: 15px; font-size: 1.2rem;"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#services">Services</a></li>
+                        <li><a href="#projects">Projects</a></li>
+                        <li><a href="#testimonials">Testimonials</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-newsletter">
+                    <h3>Newsletter</h3>
+                    <p>Subscribe to Fix Agency newsletter for the latest in tech trends and agency updates.</p>
+                    <form class="newsletter-form" id="newsletterForm">
+                        <input type="email" placeholder="Your email" required>
+                        <button type="submit">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            <div class="copyright">
+                <p><i >Fix Agency Tech &copy; 2026 All rights reserved. | Designed with Mrisho Juma</i></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // DOM Elements
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+        const servicesContainer = document.getElementById('servicesContainer');
+        const projectsContainer = document.getElementById('projectsContainer');
+        const projectsFilter = document.getElementById('projectsFilter');
+        const contactForm = document.getElementById('contactForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const newsletterForm = document.getElementById('newsletterForm');
+        const notification = document.getElementById('notification');
+        const sliderControls = document.getElementById('sliderControls');
+
+        // Mobile Menu Toggle
+        mobileMenuBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            const icon = mobileMenuBtn.querySelector('i');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-times');
+        });
+
+        // Close mobile menu when clicking a link
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                mobileMenuBtn.querySelector('i').classList.add('fa-bars');
+                mobileMenuBtn.querySelector('i').classList.remove('fa-times');
+            });
+        });
+
+        // Services Data
+        const services = [
+            {
+                id: 1,
+                title: "Web Development",
+                description: "Custom websites and web applications built with the latest technologies for optimal performance and user experience.",
+                icon: "fas fa-code"
+            },
+            {
+                id: 2,
+                title: "Mobile App Development",
+                description: "Native and cross-platform mobile applications for iOS and Android to reach your customers on any device.",
+                icon: "fas fa-mobile-alt"
+            },
+            {
+                id: 3,
+                title: "AI & Machine Learning",
+                description: "Intelligent solutions that leverage artificial intelligence and machine learning to automate processes and gain insights.",
+                icon: "fas fa-robot"
+            },
+            {
+                id: 4,
+                title: "Cloud Solutions",
+                description: "Scalable cloud infrastructure and migration services to enhance your business agility and reduce costs.",
+                icon: "fas fa-cloud"
+            },
+            {
+                id: 5,
+                title: "UI/UX Design",
+                description: "User-centered design solutions that create engaging, intuitive, and accessible digital experiences.",
+                icon: "fas fa-paint-brush"
+            },
+            {
+                id: 6,
+                title: "Tech Consulting",
+                description: "Strategic technology consulting to help you make informed decisions and achieve your business objectives.",
+                icon: "fas fa-chart-line"
+            }
+        ];
+
+        // Projects Data
+        const projects = [
+            {
+                id: 1,
+                title: "E-commerce Platform",
+                description: "A full-featured online store with advanced search, payment integration, and inventory management.",
+                category: "web-dev",
+                image: "https://wallpaperaccess.com/full/2593065.jpg",
+                tags: ["React", "Node.js", "MongoDB"]
+            },
+            {
+                id: 2,
+                title: "Health & Fitness App",
+                description: "A mobile application that tracks workouts, nutrition, and provides personalized fitness plans.",
+                category: "mobile-app",
+                image: "https://wallpaperaccess.com/full/804850.jpg",
+                tags: ["React Native", "Firebase", "iOS", "Android"]
+            },
+            {
+                id: 3,
+                title: "Fix Agency Chatbot",
+                description: "This is an AI-powered chatbot that handles customer inquiries 24/7 in order to help customers to solve their problems with no man-intervetion.",
+                category: "ai-ml",
+                image: "https://wallpaperaccess.com/full/8691983.jpg",
+                tags: ["Python", "TensorFlow", "NLP"]
+            }
+        ];
+
+        // Testimonials Slider
+        const slides = document.querySelectorAll('.testimonial-slide');
+        let currentSlide = 0;
+
+        // Initialize slider controls
+        for (let i = 0; i < slides.length; i++) {
+            const button = document.createElement('button');
+            button.classList.add('slider-btn');
+            if (i === 0) button.classList.add('active');
+            button.setAttribute('data-slide', i);
+            button.addEventListener('click', () => {
+                goToSlide(i);
+            });
+            sliderControls.appendChild(button);
+        }
+
+        function goToSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            sliderControls.children[currentSlide].classList.remove('active');
+            
+            currentSlide = n;
+            
+            slides[currentSlide].classList.add('active');
+            sliderControls.children[currentSlide].classList.add('active');
+        }
+
+        // Auto-rotate testimonials
+        setInterval(() => {
+            let nextSlide = (currentSlide + 1) % slides.length;
+            goToSlide(nextSlide);
+        }, 5000);
+
+        // Load Services
+        function loadServices() {
+            servicesContainer.innerHTML = '';
+            
+            services.forEach(service => {
+                const serviceCard = document.createElement('div');
+                serviceCard.className = 'service-card';
+                serviceCard.innerHTML = `
+                    <div class="service-icon">
+                        <i class="${service.icon}"></i>
+                    </div>
+                    <h3>${service.title}</h3>
+                    <p>${service.description}</p>
+                `;
+                
+                servicesContainer.appendChild(serviceCard);
+            });
+        }
+
+        // Load Projects and Filters
+        function loadProjects() {
+            // Get unique categories
+            const categories = ['all', ...new Set(projects.map(project => project.category))];
+            
+            // Create filter buttons
+            projectsFilter.innerHTML = '';
+            
+            categories.forEach(category => {
+                const button = document.createElement('button');
+                button.className = 'filter-btn';
+                if (category === 'all') {
+                    button.textContent = 'All Projects';
+                    button.classList.add('active');
+                } else {
+                    button.textContent = category.replace('-', ' ').toUpperCase();
+                }
+                button.setAttribute('data-filter', category);
+                button.addEventListener('click', filterProjects);
+                projectsFilter.appendChild(button);
+            });
+            
+            // Load all projects initially
+            filterProjects({ target: document.querySelector('[data-filter="all"]') });
+        }
+
+        function filterProjects(e) {
+            const filter = e.target.getAttribute('data-filter');
+            
+            // Update active filter button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            e.target.classList.add('active');
+            
+            // Filter projects
+            const filteredProjects = filter === 'all' 
+                ? projects 
+                : projects.filter(project => project.category === filter);
+            
+            // Display filtered projects
+            projectsContainer.innerHTML = '';
+            
+            filteredProjects.forEach(project => {
+                const projectCard = document.createElement('div');
+                projectCard.className = 'project-card';
+                projectCard.innerHTML = `
+                    <div class="project-image">
+                        <img src="${project.image}" alt="${project.title}">
+                    </div>
+                    <div class="project-content">
+                        <div class="project-tags">
+                            ${project.tags.map(tag => `<span class="project-tag">${tag}</span>`).join('')}
+                        </div>
+                        <h3>${project.title}</h3>
+                        <p>${project.description}</p>
+                    </div>
+                `;
+                
+                projectsContainer.appendChild(projectCard);
+            });
+        }
+
+        // Contact Form Submission
+        contactForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitText = submitBtn.querySelector('span');
+            const originalText = submitText.textContent;
+            
+            // Show loading state
+            submitText.textContent = '';
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<div class="loading"></div>';
+            
+            // Collect form data
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                service: document.getElementById('service').value,
+                message: document.getElementById('message').value,
+                timestamp: new Date().toISOString()
+            };
+            
+            // Simulate API call with Python backend (mock)
+            try {
+                // In a real implementation, this would be a fetch call to a Python backend
+                // For this demo, we'll simulate the API call
+                await simulateApiCall('submit_contact', formData);
+                
+                // Show success notification
+                showNotification('Thank you! Your message has been sent successfully.', 'success');
+                
+                // Reset form
+                contactForm.reset();
+            } catch (error) {
+                // Show error notification
+                showNotification('Oops! Something went wrong. Please try again.', 'error');
+            } finally {
+                // Reset button state
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<span>${originalText}</span>`;
+            }
+        });
+
+        // Newsletter Subscription
+        newsletterForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const emailInput = newsletterForm.querySelector('input[type="email"]');
+            const email = emailInput.value;
+            
+            // Simulate API call to Python backend
+            try {
+                await simulateApiCall('subscribe_newsletter', { email });
+                showNotification('Successfully subscribed to newsletter!', 'success');
+                emailInput.value = '';
+            } catch (error) {
+                showNotification('Subscription failed. Please try again.', 'error');
+            }
+        });
+
+        // Simulate API calls (in a real app, these would be calls to Python backend)
+        function simulateApiCall(endpoint, data) {
+            return new Promise((resolve, reject) => {
+                // Simulate network delay
+                setTimeout(() => {
+                    console.log(`API call to ${endpoint}:`, data);
+                    
+                    // For demo purposes, we'll randomly fail 10% of the time
+                    if (Math.random() < 0.1) {
+                        reject(new Error('API Error'));
+                    } else {
+                        resolve({ status: 'success', message: 'Request processed' });
+                    }
+                }, 1000);
+            });
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            notification.textContent = message;
+            notification.style.backgroundColor = type === 'success' ? '#10b981' : 
+                                              type === 'error' ? '#ef4444' : 
+                                              '#3b82f6';
+            
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 5000);
+        }
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            loadServices();
+            loadProjects();
+            
+            // Show a welcome notification
+            setTimeout(() => {
+                showNotification('Welcome to Fix Agency Tech! Explore our services and projects.', 'info');
+            }, 1500);
+        });
+
+        // Python Backend Simulation (for demonstration)
+        // In a real implementation, this would be a separate Python file
+        console.log(`
+Python Backend Simulation:
+-----------------------
+For a real implementation, you would create a Python backend with Flask or Django:
+
+Example Flask endpoint for contact form:
+
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+
+app = Flask(__name__)
+CORS(app)
+
+@app.route('/api/contact', methods=['POST'])
+def handle_contact():
+    data = request.json
+    # Process the contact form data
+    # Save to database, send email, etc.
+    return jsonify({'status': 'success', 'message': 'Message received'})
+
+@app.route('/api/newsletter', methods=['POST'])
+def handle_newsletter():
+    data = request.json
+    email = data.get('email')
+    # Add email to newsletter database
+    return jsonify({'status': 'success', 'message': 'Subscribed successfully'})
+
+if __name__ == '__main__':
+    app.run(debug=True)
+        `);
+    </script>
+</body>
+</html>

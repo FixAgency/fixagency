@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard - Grade Management | University Ecosystem</title>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #818cf8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light: #f3f4f6;
+            --white: #ffffff;
+            --success: #10b981;
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-success: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            --gradient-warning: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 30px rgba(0,0,0,0.15);
+            --radius: 12px;
+            --radius-lg: 20px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #b7bbbe;
+            color: var(--dark);
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #052f57 0%, #0f1428 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 5px 0 25px rgba(52, 47, 47, 0.2);
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .sidebar-header .logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            box-shadow: 0 10px 20px rgba(79,70,229,0.3);
+        }
+
+        .sidebar-header .logo i {
+            font-size: 2rem;
+            color: white;
+        }
+
+        .sidebar-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        .user-info {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            border: 3px solid rgba(255,255,255,0.2);
+        }
+
+        .user-details h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-details p {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        .nav-menu {
+            padding: 1.5rem 0;
+        }
+
+        .nav-item {
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: rgba(255,255,255,0.7);
+            transition: all 0.3s;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(79,70,229,0.2);
+            color: white;
+            border-left-color: var(--primary);
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item span {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 270px;
+            padding: 2rem;
+            background: #bad5ef;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .page-title h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .breadcrumb a {
+            color: var(--gray);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--primary);
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .action-btn {
+            position: relative;
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            background: var(--light);
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .action-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--danger);
+            color: white;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            transition: all 0.3s;
+            background: var(--light);
+        }
+
+        .user-dropdown:hover {
+            background: #e5e7eb;
+        }
+
+        .user-dropdown img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .user-dropdown span {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            border: 1px solid rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.blue {
+            background: #eef2ff;
+            color: var(--primary);
+        }
+
+        .stat-icon.green {
+            background: #d1fae5;
+            color: var(--secondary);
+        }
+
+        .stat-icon.orange {
+            background: #fed7aa;
+            color: var(--warning);
+        }
+
+        .stat-icon.purple {
+            background: #f3e8ff;
+            color: #8b5cf6;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stat-change.positive {
+            color: var(--secondary);
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        /* Main Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Course Cards */
+        .course-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title h3 i {
+            color: var(--primary);
+            font-size: 1.4rem;
+        }
+
+        .view-all {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .view-all:hover {
+            color: var(--primary-dark);
+            transform: translateX(5px);
+        }
+
+        /* Grade Table */
+        .grade-table-container {
+            overflow-x: auto;
+            border-radius: var(--radius);
+            border: 1px solid #e5e7eb;
+        }
+
+        .grade-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .grade-table th {
+            background: #f8fafc;
+            padding: 1rem;
+            text-align: left;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .grade-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.95rem;
+        }
+
+        .grade-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .student-avatar {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .student-details {
+            line-height: 1.3;
+        }
+
+        .student-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .student-id {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .grade-badge {
+            padding: 0.35rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+
+        .grade-A {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .grade-B {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .grade-C {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .grade-D {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .grade-F {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            border: none;
+            background: var(--light);
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .btn-icon:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-icon.upgrade {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .btn-icon.upgrade:hover {
+            background: #a7f3d0;
+            box-shadow: 0 4px 10px rgba(5,150,105,0.3);
+        }
+
+        .btn-icon.downgrade {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn-icon.downgrade:hover {
+            background: #fecaca;
+            box-shadow: 0 4px 10px rgba(220,38,38,0.3);
+        }
+
+        .btn-icon.view {
+            background: #e0f2fe;
+            color: #0284c7;
+        }
+
+        .btn-icon.view:hover {
+            background: #bae6fd;
+            box-shadow: 0 4px 10px rgba(2,132,199,0.3);
+        }
+
+        /* Grade Input */
+        .grade-input {
+            width: 80px;
+            padding: 0.5rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .grade-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+        }
+
+        .grade-input.changed {
+            border-color: var(--warning);
+            background: #fffbeb;
+        }
+
+        /* Pending Changes Card */
+        .pending-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .pending-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+
+        .pending-item:hover {
+            background: #f8fafc;
+        }
+
+        .pending-item:last-child {
+            border-bottom: none;
+        }
+
+        .pending-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .pending-icon.upgrade {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .pending-icon.downgrade {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .pending-details {
+            flex: 1;
+        }
+
+        .pending-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pending-reason {
+            font-size: 0.85rem;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pending-time {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .pending-status {
+            padding: 0.2rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-header h3 i {
+            color: var(--primary);
+        }
+
+        .close-modal {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            color: var(--danger);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .grade-info {
+            background: #eef2ff;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .grade-info i {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .grade-details h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .grade-details p {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffecb5;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .warning-box i {
+            font-size: 1.5rem;
+            color: var(--warning);
+        }
+
+        .warning-box p {
+            color: #856404;
+            font-size: 0.9rem;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(239,68,68,0.3);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+
+        .toast {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideInRight 0.3s ease-out;
+            border-left: 4px solid;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left-color: var(--secondary);
+        }
+
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        .toast i {
+            font-size: 1.25rem;
+        }
+
+        .toast.success i {
+            color: var(--secondary);
+        }
+
+        .toast.warning i {
+            color: var(--warning);
+        }
+
+        .toast.error i {
+            color: var(--danger);
+        }
+
+        .toast-message {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        .toast-close {
+            background: transparent;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .sidebar-header h3,
+            .sidebar-header p,
+            .user-details,
+            .nav-item span {
+                display: none;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 1rem;
+            }
+
+            .nav-item i {
+                font-size: 1.3rem;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+            }
+
+            .modal-footer button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+          
+
+            <div class="user-info">
+                <div class="user-avatar">AK</div>
+                <div class="user-details">
+                    <h4>Dr. Abasi Kado</h4>
+                    <p>STAFF/2024/001</p>
+                </div>
+            </div>
+
+            <div class="nav-menu">
+                <div class="nav-item active">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-book"></i>
+                    <span>My Courses</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-tasks"></i>
+                    <span>Assignments</span>
+                    <span class="badge">12</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Grading</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Attendance</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-flask"></i>
+                    <span>Research</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>Messages</span>
+                    <span class="badge">5</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <div>
+                        <h2>Grade Management Dashboard</h2>
+                        <div class="breadcrumb">
+                            <a href="#">Home</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <a href="#">Staff</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <span>Grading</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="top-bar-actions">
+                    <button class="action-btn" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="action-badge">8</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-envelope"></i>
+                        <span class="action-badge">5</span>
+                    </button>
+                    <div class="user-dropdown">
+                        <img src="C:\Users\kado\Desktop\Ecosystem\Screenshot_20260209-161243~2.png"alt="Profile">
+                        <span>Dr. Abasi</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Total Students</span>
+                        <div class="stat-icon blue">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">156</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+12 from last sem</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Courses</span>
+                        <div class="stat-icon green">
+                            <i class="fas fa-book"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">4</div>
+                    <div class="stat-change">
+                        <span>Active this semester</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Pending Grades</span>
+                        <div class="stat-icon orange">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">23</div>
+                    <div class="stat-change negative">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>5 overdue</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Grade Changes</span>
+                        <div class="stat-icon purple">
+                            <i class="fas fa-history"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">8</div>
+                    <div class="stat-change">
+                        <span>Pending approval</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Grid -->
+            <div class="content-grid">
+                <!-- Left Column - Grade Table -->
+                <div>
+                    <!-- Course Card 1 -->
+                    <div class="course-card">
+                        <div class="section-title">
+                            <h3>
+                                <i class="fas fa-code"></i>
+                                CS101 - Introduction to Programming
+                            </h3>
+                            <a href="#" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+                        </div>
+
+                        <div class="grade-table-container">
+                            <table class="grade-table">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Current Grade</th>
+                                        <th>New Grade</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <div class="student-info">
+                                                <div class="student-avatar">JM</div>
+                                                <div class="student-details">
+                                                    <div class="student-name">Juma Mohamed</div>
+                                                    <div class="student-id">STU/2024/001</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="grade-badge grade-B">B+ (82%)</span>
+                                        </td>
+                                        <td>
+                                            <input type="number" class="grade-input" value="82" min="0" max="100" step="1" data-student="JM001" data-course="CS101" onchange="checkGradeChange(this)">
+                                        </td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn-icon upgrade" onclick="upgradeGrade('JM001', 'CS101', this)" title="Upgrade Grade">
+                                                    <i class="fas fa-arrow-up"></i>
+                                                </button>
+                                                <button class="btn-icon downgrade" onclick="showDowngradeModal('JM001', 'CS101', 'Juma Mohamed', 82)" title="Downgrade Grade">
+                                                    <i class="fas fa-arrow-down"></i>
+                                                </button>
+                                                <button class="btn-icon view" onclick="viewStudentHistory('JM001')" title="View History">
+                                                    <i class="fas fa-history"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>
+                                            <div class="student-info">
+                                                <div class="student-avatar">AM</div>
+                                                <div class="student-details">
+                                                    <div class="student-name">Aisha Mwinyi</div>
+                                                    <div class="student-id">STU/2024/002</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="grade-badge grade-A">A (94%)</span>
+                                        </td>
+                                        <td>
+                                            <input type="number" class="grade-input" value="94" min="0" max="100" step="1" data-student="AM002" data-course="CS101" onchange="checkGradeChange(this)">
+                                        </td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn-icon upgrade" onclick="upgradeGrade('AM002', 'CS101', this)" title="Upgrade Grade">
+                                                    <i class="fas fa-arrow-up"></i>
+                                                </button>
+                                                <button class="btn-icon downgrade" onclick="showDowngradeModal('AM002', 'CS101', 'Aisha Mwinyi', 94)" title="Downgrade Grade">
+                                                    <i class="fas fa-arrow-down"></i>
+                                                </button>
+                                                <button class="btn-icon view" onclick="viewStudentHistory('AM002')" title="View History">
+                                                    <i class="fas fa-history"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>
+                                            <div class="student-info">
+                                                <div class="student-avatar">JK</div>
+                                                <div class="student-details">
+                                                    <div class="student-name">Juma Kombo</div>
+                                                    <div class="student-id">STU/2024/003</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="grade-badge grade-C">C (67%)</span>
+                                        </td>
+                                        <td>
+                                            <input type="number" class="grade-input changed" value="72" min="0" max="100" step="1" data-student="JK003" data-course="CS101" onchange="checkGradeChange(this)">
+                                        </td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn-icon upgrade" onclick="upgradeGrade('JK003', 'CS101', this)" title="Upgrade Grade">
+                                                    <i class="fas fa-arrow-up"></i>
+                                                </button>
+                                                <button class="btn-icon downgrade" onclick="showDowngradeModal('JK003', 'CS101', 'Juma Kombo', 67)" title="Downgrade Grade">
+                                                    <i class="fas fa-arrow-down"></i>
+                                                </button>
+                                                <button class="btn-icon view" onclick="viewStudentHistory('JK003')" title="View History">
+                                                    <i class="fas fa-history"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Course Card 2 -->
+                    <div class="course-card">
+                        <div class="section-title">
+                            <h3>
+                                <i class="fas fa-database"></i>
+                                CS201 - Data Structures
+                            </h3>
+                            <a href="#" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+                        </div>
+
+                        <div class="grade-table-container">
+                            <table class="grade-table">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Current Grade</th>
+                                        <th>New Grade</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <div class="student-info">
+                                                <div class="student-avatar">HM</div>
+                                                <div class="student-details">
+                                                    <div class="student-name">Halima Mussa</div>
+                                                    <div class="student-id">STU/2024/004</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="grade-badge grade-B">B (78%)</span>
+                                        </td>
+                                        <td>
+                                            <input type="number" class="grade-input" value="78" min="0" max="100" step="1" data-student="HM004" data-course="CS201" onchange="checkGradeChange(this)">
+                                        </td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn-icon upgrade" onclick="upgradeGrade('HM004', 'CS201', this)" title="Upgrade Grade">
+                                                    <i class="fas fa-arrow-up"></i>
+                                                </button>
+                                                <button class="btn-icon downgrade" onclick="showDowngradeModal('HM004', 'CS201', 'Halima Mussa', 78)" title="Downgrade Grade">
+                                                    <i class="fas fa-arrow-down"></i>
+                                                </button>
+                                                <button class="btn-icon view" onclick="viewStudentHistory('HM004')" title="View History">
+                                                    <i class="fas fa-history"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column - Pending Changes -->
+                <div>
+                    <div class="pending-card">
+                        <div class="section-title">
+                            <h3>
+                                <i class="fas fa-clock"></i>
+                                Pending Grade Changes
+                            </h3>
+                            <span class="badge" style="background: var(--warning);">8 pending</span>
+                        </div>
+
+                        <div class="pending-item">
+                            <div class="pending-icon downgrade">
+                                <i class="fas fa-arrow-down"></i>
+                            </div>
+                            <div class="pending-details">
+                                <div class="pending-title">
+                                    <strong>Juma Kombo</strong> - CS101
+                                    <span class="pending-status status-pending">Pending</span>
+                                </div>
+                                <div class="pending-reason">
+                                    <i class="fas fa-comment"></i>
+                                    <span>Downgrade: 72% → 67% - Absent in final exam, requires verification</span>
+                                </div>
+                                <div class="pending-time">10 minutes ago</div>
+                            </div>
+                        </div>
+
+                        <div class="pending-item">
+                            <div class="pending-icon upgrade">
+                                <i class="fas fa-arrow-up"></i>
+                            </div>
+                            <div class="pending-details">
+                                <div class="pending-title">
+                                    <strong>Halima Mussa</strong> - CS201
+                                    <span class="pending-status status-pending">Pending</span>
+                                </div>
+                                <div class="pending-reason">
+                                    <i class="fas fa-comment"></i>
+                                    <span>Upgrade: 78% → 85% - No reason provided</span>
+                                </div>
+                                <div class="pending-time">25 minutes ago</div>
+                            </div>
+                        </div>
+
+                        <div class="pending-item">
+                            <div class="pending-icon upgrade">
+                                <i class="fas fa-arrow-up"></i>
+                            </div>
+                            <div class="pending-details">
+                                <div class="pending-title">
+                                    <strong>Aisha Mwinyi</strong> - CS101
+                                    <span class="pending-status status-approved">Approved</span>
+                                </div>
+                                <div class="pending-reason">
+                                    <i class="fas fa-comment"></i>
+                                    <span>Upgrade: 94% → 96% - No reason provided</span>
+                                </div>
+                                <div class="pending-time">1 hour ago</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="course-card" style="margin-top: 1.5rem;">
+                        <div class="section-title">
+                            <h3>
+                                <i class="fas fa-chart-pie"></i>
+                                Grade Distribution
+                            </h3>
+                        </div>
+                        <canvas id="gradeDistribution" style="height: 200px; width: 100%;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Downgrade Reason Modal -->
+    <div class="modal" id="downgradeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-arrow-down" style="color: var(--danger);"></i>
+                    Downgrade Grade - Reason Required
+                </h3>
+                <button class="close-modal" onclick="closeModal('downgradeModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="grade-info" id="downgradeInfo">
+                    <i class="fas fa-user-graduate"></i>
+                    <div class="grade-details">
+                        <h4 id="studentNameDisplay">Juma Kombo</h4>
+                        <p id="gradeDetails">CS101: Current Grade 67% → New Grade 72%</p>
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>
+                        <strong>Important:</strong> Downgrading a grade requires a valid reason.
+                        This reason will be sent to:
+                    </p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: #856404;">
+                        <li>Administrator for approval</li>
+                        <li>Student via email and notification</li>
+                        <li>Department head for records</li>
+                    </ul>
+                </div>
+
+                <div class="form-group">
+                    <label for="downgradeReason">
+                        <i class="fas fa-pen"></i>
+                        Reason for Downgrade <span style="color: var(--danger);">*</span>
+                    </label>
+                    <textarea 
+                        class="form-control" 
+                        id="downgradeReason" 
+                        rows="4"
+                        placeholder="Explain why you are downgrading this grade... (e.g., Incorrect calculation, Missing assignments, Academic dishonesty, etc.)"
+                    ></textarea>
+                    <small style="color: var(--gray); display: block; margin-top: 0.25rem;">
+                        Minimum 20 characters required
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="notifyStudent" checked>
+                        <span style="margin-left: 0.5rem;">Notify student immediately</span>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="requireApproval" checked>
+                        <span style="margin-left: 0.5rem;">Require admin approval before applying</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('downgradeModal')">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <button class="btn-danger" onclick="submitDowngrade()">
+                    <i class="fas fa-paper-plane"></i>
+                    Submit for Approval
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upgrade Confirmation Modal (No reason required) -->
+    <div class="modal" id="upgradeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-arrow-up" style="color: var(--secondary);"></i>
+                    Confirm Grade Upgrade
+                </h3>
+                <button class="close-modal" onclick="closeModal('upgradeModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="grade-info" style="background: #d1fae5;" id="upgradeInfo">
+                    <i class="fas fa-check-circle" style="color: var(--secondary);"></i>
+                    <div class="grade-details">
+                        <h4 id="upgradeStudentName">Juma Kombo</h4>
+                        <p id="upgradeGradeDetails">CS101: 67% → 72%</p>
+                    </div>
+                </div>
+
+                <div class="warning-box" style="background: #d1fae5; border-color: #a7f3d0;">
+                    <i class="fas fa-info-circle" style="color: var(--secondary);"></i>
+                    <p>
+                        <strong>Note:</strong> Upgrading a grade does not require a reason.
+                        The change will be applied immediately.
+                    </p>
+                </div>
+
+                <p style="margin: 1rem 0; color: var(--gray);">
+                    Are you sure you want to upgrade this grade?
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('upgradeModal')">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <button class="btn-primary" onclick="confirmUpgrade()" style="background: var(--secondary);">
+                    <i class="fas fa-check"></i>
+                    Confirm Upgrade
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Global variables for grade change tracking
+        let currentDowngradeData = null;
+        let currentUpgradeData = null;
+
+        // Grade Distribution Chart
+        const ctx = document.getElementById('gradeDistribution').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['A (90-100)', 'B (80-89)', 'C (70-79)', 'D (60-69)', 'F (<60)'],
+                datasets: [{
+                    data: [45, 38, 12, 4, 1],
+                    backgroundColor: [
+                        '#10b981',
+                        '#3b82f6',
+                        '#f59e0b',
+                        '#f97316',
+                        '#ef4444'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                },
+                cutout: '60%'
+            }
+        });
+
+        // Check if grade value has changed
+        function checkGradeChange(input) {
+            const originalValue = input.defaultValue;
+            const newValue = input.value;
+            
+            if (originalValue !== newValue) {
+                input.classList.add('changed');
+                
+                // Show toast notification
+                showToast('Grade value changed. Use upgrade/downgrade buttons to apply.', 'info');
+            } else {
+                input.classList.remove('changed');
+            }
+        }
+
+        // Show downgrade modal
+        function showDowngradeModal(studentId, courseCode, studentName, currentGrade) {
+            currentDowngradeData = {
+                studentId: studentId,
+                courseCode: courseCode,
+                studentName: studentName,
+                currentGrade: currentGrade,
+                newGrade: document.querySelector(`input[data-student="${studentId}"][data-course="${courseCode}"]`).value
+            };
+
+            document.getElementById('studentNameDisplay').textContent = studentName;
+            document.getElementById('gradeDetails').innerHTML = 
+                `${courseCode}: Current Grade ${currentGrade}% → New Grade ${currentDowngradeData.newGrade}%`;
+            
+            document.getElementById('downgradeModal').classList.add('active');
+        }
+
+        // Show upgrade modal
+        function upgradeGrade(studentId, courseCode, button) {
+            const input = document.querySelector(`input[data-student="${studentId}"][data-course="${courseCode}"]`);
+            const studentRow = button.closest('tr');
+            const studentName = studentRow.querySelector('.student-name').textContent;
+            const currentGrade = parseInt(input.defaultValue);
+            const newGrade = parseInt(input.value);
+
+            if (newGrade <= currentGrade) {
+                showToast('Upgrade only works for increasing grades. Use downgrade for decreasing.', 'warning');
+                return;
+            }
+
+            currentUpgradeData = {
+                studentId: studentId,
+                courseCode: courseCode,
+                studentName: studentName,
+                currentGrade: currentGrade,
+                newGrade: newGrade
+            };
+
+            document.getElementById('upgradeStudentName').textContent = studentName;
+            document.getElementById('upgradeGradeDetails').innerHTML = 
+                `${courseCode}: ${currentGrade}% → ${newGrade}%`;
+            
+            document.getElementById('upgradeModal').classList.add('active');
+        }
+
+        // Confirm upgrade (no reason required)
+        function confirmUpgrade() {
+            if (!currentUpgradeData) return;
+
+            // Apply the upgrade immediately
+            const input = document.querySelector(
+                `input[data-student="${currentUpgradeData.studentId}"][data-course="${currentUpgradeData.courseCode}"]`
+            );
+            
+            // Update the default value
+            input.defaultValue = currentUpgradeData.newGrade;
+            input.classList.remove('changed');
+            
+            // Update the grade badge
+            const gradeBadge = input.closest('tr').querySelector('.grade-badge');
+            const letterGrade = getLetterGrade(currentUpgradeData.newGrade);
+            gradeBadge.textContent = `${letterGrade} (${currentUpgradeData.newGrade}%)`;
+            gradeBadge.className = `grade-badge grade-${letterGrade}`;
+
+            // Show success message
+            showToast(
+                `Grade upgraded successfully for ${currentUpgradeData.studentName}. No reason required.`,
+                'success'
+            );
+
+            // Add to pending changes (for demo)
+            addToPendingChanges('upgrade', currentUpgradeData);
+
+            // Close modal
+            closeModal('upgradeModal');
+            currentUpgradeData = null;
+        }
+
+        // Submit downgrade with reason
+        function submitDowngrade() {
+            const reason = document.getElementById('downgradeReason').value.trim();
+            const notifyStudent = document.getElementById('notifyStudent').checked;
+            const requireApproval = document.getElementById('requireApproval').checked;
+
+            if (!reason) {
+                showToast('Reason is required for downgrade', 'error');
+                return;
+            }
+
+            if (reason.length < 20) {
+                showToast('Reason must be at least 20 characters', 'error');
+                return;
+            }
+
+            if (!currentDowngradeData) return;
+
+            // Create notification data
+            const downgradeRequest = {
+                ...currentDowngradeData,
+                reason: reason,
+                notifyStudent: notifyStudent,
+                requireApproval: requireApproval,
+                timestamp: new Date().toISOString(),
+                status: requireApproval ? 'pending' : 'approved'
+            };
+
+            // Send to admin (simulated)
+            sendToAdmin(downgradeRequest);
+
+            // Send to student (simulated)
+            if (notifyStudent) {
+                sendToStudent(downgradeRequest);
+            }
+
+            // If no approval required, apply immediately
+            if (!requireApproval) {
+                applyGradeChange(downgradeRequest);
+                showToast(
+                    `Grade downgraded for ${currentDowngradeData.studentName}. Student notified.`,
+                    'success'
+                );
+            } else {
+                showToast(
+                    `Downgrade request submitted for approval. Admin and student notified.`,
+                    'warning'
+                );
+            }
+
+            // Add to pending changes list
+            addToPendingChanges('downgrade', downgradeRequest);
+
+            // Reset and close
+            document.getElementById('downgradeReason').value = '';
+            closeModal('downgradeModal');
+            currentDowngradeData = null;
+        }
+
+        // Apply grade change
+        function applyGradeChange(data) {
+            const input = document.querySelector(
+                `input[data-student="${data.studentId}"][data-course="${data.courseCode}"]`
+            );
+            
+            input.defaultValue = data.newGrade;
+            input.classList.remove('changed');
+            
+            const gradeBadge = input.closest('tr').querySelector('.grade-badge');
+            const letterGrade = getLetterGrade(data.newGrade);
+            gradeBadge.textContent = `${letterGrade} (${data.newGrade}%)`;
+            gradeBadge.className = `grade-badge grade-${letterGrade}`;
+        }
+
+        // Send to admin
+        function sendToAdmin(data) {
+            console.log('Sending to Admin:', data);
+            // In real app, this would be an API call
+            // Simulate API call
+            setTimeout(() => {
+                showToast(`Admin notified about grade change for ${data.studentName}`, 'info');
+            }, 500);
+        }
+
+        // Send to student
+        function sendToStudent(data) {
+            console.log('Sending to Student:', data);
+            // In real app, this would be an API call
+            // Simulate email/notification
+            setTimeout(() => {
+                showToast(`Notification sent to ${data.studentName}`, 'info');
+            }, 1000);
+        }
+
+        // Add to pending changes list
+        function addToPendingChanges(type, data) {
+            const pendingSection = document.querySelector('.pending-card');
+            const pendingCount = document.querySelector('.pending-card .badge');
+            const currentCount = parseInt(pendingCount.textContent) + 1;
+            pendingCount.textContent = currentCount;
+
+            const pendingItem = document.createElement('div');
+            pendingItem.className = 'pending-item';
+            pendingItem.innerHTML = `
+                <div class="pending-icon ${type}">
+                    <i class="fas fa-arrow-${type === 'upgrade' ? 'up' : 'down'}"></i>
+                </div>
+                <div class="pending-details">
+                    <div class="pending-title">
+                        <strong>${data.studentName}</strong> - ${data.courseCode}
+                        <span class="pending-status status-pending">Pending</span>
+                    </div>
+                    <div class="pending-reason">
+                        <i class="fas fa-comment"></i>
+                        <span>${type === 'upgrade' ? 'Upgrade' : 'Downgrade'}: ${data.currentGrade}% → ${data.newGrade}% - ${data.reason || 'No reason provided'}</span>
+                    </div>
+                    <div class="pending-time">Just now</div>
+                </div>
+            `;
+
+            // Insert at the top
+            const container = pendingSection.querySelector('.pending-item');
+            if (container) {
+                pendingSection.insertBefore(pendingItem, container);
+            } else {
+                pendingSection.querySelector('.section-title').after(pendingItem);
+            }
+        }
+
+        // Get letter grade from percentage
+        function getLetterGrade(percentage) {
+            if (percentage >= 90) return 'A';
+            if (percentage >= 80) return 'B';
+            if (percentage >= 70) return 'C';
+            if (percentage >= 60) return 'D';
+            return 'F';
+        }
+
+        // View student history
+        function viewStudentHistory(studentId) {
+            showToast(`Viewing grade history for student ${studentId}`, 'info');
+            // In real app, this would open a modal with grade history
+        }
+
+        // Show notifications
+        function showNotifications() {
+            showToast('You have 8 unread notifications', 'info');
+        }
+
+        // Toast notification system
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'warning') icon = 'exclamation-triangle';
+            if (type === 'error') icon = 'times-circle';
+            
+            toast.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <div class="toast-message">${message}</div>
+                <button class="toast-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+
+        // Close modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>

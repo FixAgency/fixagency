@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard  | University Ecosystem</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #818cf8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light: #f3f4f6;
+            --white: #ffffff;
+            --success: #10b981;
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-success: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            --gradient-danger: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 30px rgba(0,0,0,0.15);
+            --radius: 12px;
+            --radius-lg: 20px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f5f9;
+            color: var(--dark);
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.2);
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .sidebar-header .logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            box-shadow: 0 10px 20px rgba(79,70,229,0.3);
+        }
+
+        .sidebar-header .logo i {
+            font-size: 2rem;
+            color: white;
+        }
+
+        .sidebar-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            color: #94a3b8;
+        }
+
+        .user-info {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            border: 3px solid rgba(255,255,255,0.2);
+        }
+
+        .user-details h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-details p {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            color: #94a3b8;
+        }
+
+        .nav-menu {
+            padding: 1.5rem 0;
+        }
+
+        .nav-item {
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: rgba(255,255,255,0.7);
+            transition: all 0.3s;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(79,70,229,0.2);
+            color: white;
+            border-left-color: var(--primary);
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item span {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .nav-item .badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+            background: #f8fafc;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .page-title h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .breadcrumb a {
+            color: var(--gray);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--primary);
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .action-btn {
+            position: relative;
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            background: var(--light);
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .action-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--danger);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            transition: all 0.3s;
+            background: var(--light);
+        }
+
+        .user-dropdown:hover {
+            background: #e5e7eb;
+        }
+
+        .user-dropdown img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .user-dropdown span {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            border: 1px solid rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.purple {
+            background: #ede9fe;
+            color: #8b5cf6;
+        }
+
+        .stat-icon.blue {
+            background: #dbeafe;
+            color: var(--primary);
+        }
+
+        .stat-icon.green {
+            background: #d1fae5;
+            color: var(--secondary);
+        }
+
+        .stat-icon.orange {
+            background: #fed7aa;
+            color: var(--warning);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stat-change.warning {
+            color: var(--warning);
+        }
+
+        .stat-change.success {
+            color: var(--success);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 0.6rem 1.2rem;
+            border-radius: 30px;
+            border: 1px solid #e5e7eb;
+            background: transparent;
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-tab:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .filter-tab.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .filter-tab i {
+            font-size: 0.9rem;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--light);
+            border-radius: 30px;
+            padding: 0.5rem 1rem;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box i {
+            color: var(--gray);
+            margin-right: 0.5rem;
+        }
+
+        .search-box input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-size: 0.95rem;
+        }
+
+        .date-filter {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--light);
+            border-radius: 30px;
+            color: var(--gray);
+            cursor: pointer;
+        }
+
+        /* Grade Requests Table */
+        .requests-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-header h3 i {
+            color: var(--primary);
+            font-size: 1.4rem;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .export-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            background: transparent;
+            color: var(--gray);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .export-btn:hover {
+            background: var(--light);
+            color: var(--dark);
+            border-color: var(--gray);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: var(--radius);
+            border: 1px solid #e5e7eb;
+        }
+
+        .requests-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+        }
+
+        .requests-table th {
+            background: #f8fafc;
+            padding: 1rem;
+            text-align: left;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .requests-table td {
+            padding: 1.2rem 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.95rem;
+            vertical-align: middle;
+        }
+
+        .requests-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .requests-table tr.pending {
+            background: #fffbeb;
+        }
+
+        .requests-table tr.pending:hover {
+            background: #fef3c7;
+        }
+
+        .student-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .student-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .student-info {
+            line-height: 1.4;
+        }
+
+        .student-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .student-id {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .staff-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .staff-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #eef2ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .grade-badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+
+        .grade-old {
+            background: #fee2e2;
+            color: #b91c1c;
+            text-decoration: line-through;
+            margin-right: 0.5rem;
+        }
+
+        .grade-new {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .reason-cell {
+            max-width: 250px;
+        }
+
+        .reason-text {
+            background: #f3f4f6;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: var(--dark);
+            border-left: 3px solid var(--warning);
+        }
+
+        .status-badge {
+            padding: 0.35rem 1rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .btn-icon.approve {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .btn-icon.approve:hover {
+            background: #a7f3d0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(5,150,105,0.3);
+        }
+
+        .btn-icon.reject {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn-icon.reject:hover {
+            background: #fecaca;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(220,38,38,0.3);
+        }
+
+        .btn-icon.view {
+            background: #e0f2fe;
+            color: #0284c7;
+        }
+
+        .btn-icon.view:hover {
+            background: #bae6fd;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(2,132,199,0.3);
+        }
+
+        /* Charts Row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .chart-header h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-header h4 i {
+            color: var(--primary);
+        }
+
+        .chart-period {
+            padding: 0.25rem 0.75rem;
+            background: var(--light);
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .chart-container {
+            height: 250px;
+            position: relative;
+        }
+
+        /* Recent Activity */
+        .activity-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .activity-list {
+            margin-top: 1rem;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .activity-icon.approved {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .activity-icon.rejected {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .activity-icon.pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .activity-details {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-desc {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-time {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .modal-content.large {
+            max-width: 800px;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .close-modal {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: rgba(255,255,255,0.8);
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        /* Detail Grid */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-item {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 10px;
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .detail-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .detail-value.small {
+            font-size: 0.95rem;
+        }
+
+        .reason-box {
+            background: #fffbeb;
+            border: 1px solid #fef3c7;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .reason-box h4 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #92400e;
+            margin-bottom: 0.5rem;
+        }
+
+        .reason-box p {
+            color: #78350f;
+            line-height: 1.6;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(5,150,105,0.3);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(220,38,38,0.3);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            transform: translateY(-2px);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+
+        .toast {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideInRight 0.3s ease-out;
+            border-left: 4px solid;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left-color: var(--success);
+        }
+
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        .toast.info {
+            border-left-color: var(--info);
+        }
+
+        .toast i {
+            font-size: 1.25rem;
+        }
+
+        .toast.success i {
+            color: var(--success);
+        }
+
+        .toast.warning i {
+            color: var(--warning);
+        }
+
+        .toast.error i {
+            color: var(--danger);
+        }
+
+        .toast.info i {
+            color: var(--info);
+        }
+
+        .toast-message {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        .toast-close {
+            background: transparent;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .sidebar-header h3,
+            .sidebar-header p,
+            .user-details,
+            .nav-item span {
+                display: none;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 1rem;
+            }
+
+            .nav-item i {
+                font-size: 1.3rem;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+            }
+
+            .modal-footer button {
+                width: 100%;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+           
+
+            
+
+            <div class="user-info">
+                <div class="user-avatar">PM</div>
+                <div class="user-details">
+                    <h4>Prof. Mrisho Madua</h4>
+                    <p>Administrator</p>
+                </div>
+            </div>
+
+            <div class="nav-menu">
+                <div class="nav-item active">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-users-cog"></i>
+                    <span>User Management</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-book-open"></i>
+                    <span>Course Management</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-building"></i>
+                    <span>Departments</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>Grade Approvals</span>
+                    <span class="badge">12</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Reports</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>System Settings</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-history"></i>
+                    <span>Audit Logs</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>Messages</span>
+                    <span class="badge">8</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <div>
+                        <h2>Grade Change Approvals</h2>
+                        <div class="breadcrumb">
+                            <a href="#">Home</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <a href="#">Admin</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <span>Grade Approvals</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="top-bar-actions">
+                    <button class="action-btn" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="action-badge">12</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-envelope"></i>
+                        <span class="action-badge">8</span>
+                    </button>
+                    <div class="user-dropdown">
+                        <img src="C:\Users\kado\Desktop\Ecosystem\Screenshot_20260209-161243~2.png" alt="Profile">
+                        <span>Prof. Mrisho</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Pending Approvals</span>
+                        <div class="stat-icon purple">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">12</div>
+                    <div class="stat-change warning">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>4 urgent (over 24h)</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Approved Today</span>
+                        <div class="stat-icon green">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">8</div>
+                    <div class="stat-change success">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+3 from yesterday</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Rejected Today</span>
+                        <div class="stat-icon orange">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">3</div>
+                    <div class="stat-change">
+                        <span>2 pending review</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Total This Month</span>
+                        <div class="stat-icon blue">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">45</div>
+                    <div class="stat-change">
+                        <span>↑ 15% from last month</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterRequests('all')">
+                        <i class="fas fa-list"></i>
+                        All (12)
+                    </button>
+                    <button class="filter-tab" onclick="filterRequests('pending')">
+                        <i class="fas fa-clock"></i>
+                        Pending (8)
+                    </button>
+                    <button class="filter-tab" onclick="filterRequests('urgent')">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Urgent (4)
+                    </button>
+                    <button class="filter-tab" onclick="filterRequests('approved')">
+                        <i class="fas fa-check"></i>
+                        Approved (18)
+                    </button>
+                    <button class="filter-tab" onclick="filterRequests('rejected')">
+                        <i class="fas fa-times"></i>
+                        Rejected (5)
+                    </button>
+                </div>
+
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search by student name, ID, or course..." id="searchInput" onkeyup="searchRequests()">
+                </div>
+
+                <div class="date-filter" onclick="showDateFilter()">
+                    <i class="fas fa-calendar"></i>
+                    <span>Last 7 days</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+
+            <!-- Grade Requests Table -->
+            <div class="requests-section">
+                <div class="section-header">
+                    <h3>
+                        <i class="fas fa-clipboard-list"></i>
+                        Grade Change Requests
+                    </h3>
+                    <div class="export-buttons">
+                        <button class="export-btn" onclick="exportToPDF()">
+                            <i class="fas fa-file-pdf"></i>
+                            PDF
+                        </button>
+                        <button class="export-btn" onclick="exportToExcel()">
+                            <i class="fas fa-file-excel"></i>
+                            Excel
+                        </button>
+                        <button class="export-btn" onclick="printReport()">
+                            <i class="fas fa-print"></i>
+                            Print
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="requests-table" id="requestsTable">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Course</th>
+                                <th>Staff</th>
+                                <th>Grade Change</th>
+                                <th>Reason</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Pending Requests -->
+                            <tr class="pending" data-status="pending" data-urgent="true">
+                                <td>
+                                    <div class="student-cell">
+                                        <div class="student-avatar">JK</div>
+                                        <div class="student-info">
+                                            <div class="student-name">Juma Kombo</div>
+                                            <div class="student-id">STU/2024/003</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <strong>CS101</strong><br>
+                                    <small>Programming</small>
+                                </td>
+                                <td>
+                                    <div class="staff-cell">
+                                        <div class="staff-avatar">DS</div>
+                                        <span>Dr. Sarah Mushi</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="grade-badge grade-old">67%</span>
+                                    <i class="fas fa-arrow-right" style="margin: 0 0.5rem; color: var(--gray);"></i>
+                                    <span class="grade-badge grade-new">72%</span>
+                                    <div style="font-size: 0.75rem; color: var(--danger); margin-top: 0.25rem;">
+                                        <i class="fas fa-arrow-down"></i> Downgrade
+                                    </div>
+                                </td>
+                                <td class="reason-cell">
+                                    <div class="reason-text">
+                                        <i class="fas fa-quote-left" style="font-size: 0.7rem; opacity: 0.5;"></i>
+                                        Absent in final exam, requires verification and documentation
+                                    </div>
+                                </td>
+                                <td>
+                                    2024-02-19<br>
+                                    <small>10:30 AM</small>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-pending">
+                                        <i class="fas fa-clock"></i>
+                                        Pending
+                                    </span>
+                                    <div style="font-size: 0.7rem; color: var(--danger); margin-top: 0.25rem;">
+                                        <i class="fas fa-exclamation-circle"></i> Urgent (24h+)
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-icon approve" onclick="showApproveModal('JK001')" title="Approve">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        <button class="btn-icon reject" onclick="showRejectModal('JK001')" title="Reject">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                        <button class="btn-icon view" onclick="viewRequestDetails('JK001')" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr class="pending" data-status="pending" data-urgent="true">
+                                <td>
+                                    <div class="student-cell">
+                                        <div class="student-avatar">HM</div>
+                                        <div class="student-info">
+                                            <div class="student-name">Halima Mussa</div>
+                                            <div class="student-id">STU/2024/004</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <strong>CS201</strong><br>
+                                    <small>Data Structures</small>
+                                </td>
+                                <td>
+                                    <div class="staff-cell">
+                                        <div class="staff-avatar">PA</div>
+                                        <span>Prof. Ali Juma</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="grade-badge grade-old">78%</span>
+                                    <i class="fas fa-arrow-right" style="margin: 0 0.5rem; color: var(--gray);"></i>
+                                    <span class="grade-badge grade-new">85%</span>
+                                    <div style="font-size: 0.75rem; color: var(--secondary); margin-top: 0.25rem;">
+                                        <i class="fas fa-arrow-up"></i> Upgrade
+                                    </div>
+                                </td>
+                                <td class="reason-cell">
+                                    <div class="reason-text" style="border-left-color: var(--secondary);">
+                                        <i class="fas fa-quote-left" style="font-size: 0.7rem; opacity: 0.5;"></i>
+                                        No reason provided
+                                    </div>
+                                </td>
+                                <td>
+                                    2024-02-19<br>
+                                    <small>09:15 AM</small>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-pending">
+                                        <i class="fas fa-clock"></i>
+                                        Pending
+                                    </span>
+                                    <div style="font-size: 0.7rem; color: var(--danger); margin-top: 0.25rem;">
+                                        <i class="fas fa-exclamation-circle"></i> Urgent (24h+)
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-icon approve" onclick="showApproveModal('HM004')" title="Approve">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        <button class="btn-icon reject" onclick="showRejectModal('HM004')" title="Reject">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                        <button class="btn-icon view" onclick="viewRequestDetails('HM004')" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr class="pending" data-status="pending">
+                                <td>
+                                    <div class="student-cell">
+                                        <div class="student-avatar">AM</div>
+                                        <div class="student-info">
+                                            <div class="student-name">Aisha Mwinyi</div>
+                                            <div class="student-id">STU/2024/002</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <strong>CS101</strong><br>
+                                    <small>Programming</small>
+                                </td>
+                                <td>
+                                    <div class="staff-cell">
+                                        <div class="staff-avatar">DS</div>
+                                        <span>Dr. Sarah Mushi</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="grade-badge grade-old">94%</span>
+                                    <i class="fas fa-arrow-right" style="margin: 0 0.5rem; color: var(--gray);"></i>
+                                    <span class="grade-badge grade-new">96%</span>
+                                    <div style="font-size: 0.75rem; color: var(--secondary); margin-top: 0.25rem;">
+                                        <i class="fas fa-arrow-up"></i> Upgrade
+                                    </div>
+                                </td>
+                                <td class="reason-cell">
+                                    <div class="reason-text" style="border-left-color: var(--secondary);">
+                                        <i class="fas fa-quote-left" style="font-size: 0.7rem; opacity: 0.5;"></i>
+                                        No reason provided
+                                    </div>
+                                </td>
+                                <td>
+                                    2024-02-18<br>
+                                    <small>02:45 PM</small>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-pending">
+                                        <i class="fas fa-clock"></i>
+                                        Pending
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-icon approve" onclick="showApproveModal('AM002')" title="Approve">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        <button class="btn-icon reject" onclick="showRejectModal('AM002')" title="Reject">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                        <button class="btn-icon view" onclick="viewRequestDetails('AM002')" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Approved Requests -->
+                            <tr data-status="approved">
+                                <td>
+                                    <div class="student-cell">
+                                        <div class="student-avatar">JM</div>
+                                        <div class="student-info">
+                                            <div class="student-name">Juma Mohamed</div>
+                                            <div class="student-id">STU/2024/001</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <strong>CS101</strong><br>
+                                    <small>Programming</small>
+                                </td>
+                                <td>
+                                    <div class="staff-cell">
+                                        <div class="staff-avatar">DS</div>
+                                        <span>Dr. Sarah Mushi</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="grade-badge grade-old">82%</span>
+                                    <i class="fas fa-arrow-right" style="margin: 0 0.5rem; color: var(--gray);"></i>
+                                    <span class="grade-badge grade-new">88%</span>
+                                    <div style="font-size: 0.75rem; color: var(--secondary); margin-top: 0.25rem;">
+                                        <i class="fas fa-arrow-up"></i> Upgrade
+                                    </div>
+                                </td>
+                                <td class="reason-cell">
+                                    <div class="reason-text" style="border-left-color: var(--secondary);">
+                                        <i class="fas fa-quote-left" style="font-size: 0.7rem; opacity: 0.5;"></i>
+                                        No reason provided
+                                    </div>
+                                </td>
+                                <td>
+                                    2024-02-18<br>
+                                    <small>11:20 AM</small>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-approved">
+                                        <i class="fas fa-check"></i>
+                                        Approved
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-icon view" onclick="viewRequestDetails('JM001')" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Rejected Requests -->
+                            <tr data-status="rejected">
+                                <td>
+                                    <div class="student-cell">
+                                        <div class="student-avatar">MK</div>
+                                        <div class="student-info">
+                                            <div class="student-name">Mariam Kombo</div>
+                                            <div class="student-id">STU/2024/005</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <strong>CS301</strong><br>
+                                    <small>Database</small>
+                                </td>
+                                <td>
+                                    <div class="staff-cell">
+                                        <div class="staff-avatar">MJ</div>
+                                        <span>Dr. Mary Johnson</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="grade-badge grade-old">71%</span>
+                                    <i class="fas fa-arrow-right" style="margin: 0 0.5rem; color: var(--gray);"></i>
+                                    <span class="grade-badge grade-new">65%</span>
+                                    <div style="font-size: 0.75rem; color: var(--danger); margin-top: 0.25rem;">
+                                        <i class="fas fa-arrow-down"></i> Downgrade
+                                    </div>
+                                </td>
+                                <td class="reason-cell">
+                                    <div class="reason-text">
+                                        <i class="fas fa-quote-left" style="font-size: 0.7rem; opacity: 0.5;"></i>
+                                        Plagiarism detected in final project, evidence attached
+                                    </div>
+                                </td>
+                                <td>
+                                    2024-02-17<br>
+                                    <small>03:30 PM</small>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-rejected">
+                                        <i class="fas fa-times"></i>
+                                        Rejected
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-icon view" onclick="viewRequestDetails('MK005')" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem;">
+                    <div style="color: var(--gray); font-size: 0.9rem;">
+                        Showing 1 to 6 of 12 entries
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn-icon" style="background: var(--light);" disabled>
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="btn-icon" style="background: var(--primary); color: white;">1</button>
+                        <button class="btn-icon" style="background: var(--light);">2</button>
+                        <button class="btn-icon" style="background: var(--light);">3</button>
+                        <button class="btn-icon" style="background: var(--light);">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-pie"></i>
+                            Request Status Distribution
+                        </h4>
+                        <span class="chart-period">This Month</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-line"></i>
+                            Requests Over Time
+                        </h4>
+                        <span class="chart-period">Last 30 Days</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-bar"></i>
+                            By Course
+                        </h4>
+                        <span class="chart-period">Top 5</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="courseChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="activity-section">
+                <div class="section-header">
+                    <h3>
+                        <i class="fas fa-history"></i>
+                        Recent Activity
+                    </h3>
+                    <a href="#" style="color: var(--primary); text-decoration: none; font-size: 0.9rem;">
+                        View All <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="activity-list">
+                    <div class="activity-item">
+                        <div class="activity-icon approved">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="activity-details">
+                            <div class="activity-title">Grade Change Approved</div>
+                            <div class="activity-desc">
+                                Dr. Sarah Mushi's request for Juma Mohamed (CS101) was approved
+                            </div>
+                            <div class="activity-time">
+                                <i class="fas fa-clock"></i>
+                                5 minutes ago
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon pending">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="activity-details">
+                            <div class="activity-title">New Grade Change Request</div>
+                            <div class="activity-desc">
+                                Prof. Ali Juma submitted a downgrade request for Halima Mussa (CS201)
+                            </div>
+                            <div class="activity-time">
+                                <i class="fas fa-clock"></i>
+                                15 minutes ago
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon rejected">
+                            <i class="fas fa-times"></i>
+                        </div>
+                        <div class="activity-details">
+                            <div class="activity-title">Request Rejected</div>
+                            <div class="activity-desc">
+                                Downgrade request for Mariam Kombo (CS301) was rejected due to insufficient evidence
+                            </div>
+                            <div class="activity-time">
+                                <i class="fas fa-clock"></i>
+                                1 hour ago
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon approved">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="activity-details">
+                            <div class="activity-title">Bulk Approvals Processed</div>
+                            <div class="activity-desc">
+                                5 upgrade requests were approved automatically
+                            </div>
+                            <div class="activity-time">
+                                <i class="fas fa-clock"></i>
+                                2 hours ago
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Approve Modal -->
+    <div class="modal" id="approveModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-check-circle"></i>
+                    Approve Grade Change
+                </h3>
+                <button class="close-modal" onclick="closeModal('approveModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="grade-info" style="background: #d1fae5;" id="approveInfo">
+                    <i class="fas fa-user-graduate" style="color: #059669;"></i>
+                    <div class="grade-details">
+                        <h4 id="approveStudentName">Juma Kombo</h4>
+                        <p id="approveGradeDetails">CS101: 67% → 72% (Downgrade)</p>
+                    </div>
+                </div>
+
+                <div class="reason-box" id="approveReasonBox">
+                    <h4><i class="fas fa-quote-right"></i> Staff Reason</h4>
+                    <p id="approveReason">Absent in final exam, requires verification and documentation</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="approveComment">
+                        <i class="fas fa-comment"></i>
+                        Admin Comment (Optional)
+                    </label>
+                    <textarea class="form-control" id="approveComment" rows="3" placeholder="Add any notes or comments..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="notifyOnApprove" checked>
+                        <span style="margin-left: 0.5rem;">Notify staff and student</span>
+                    </label>
+                </div>
+
+                <div class="warning-box" style="background: #d1fae5; border-color: #a7f3d0;">
+                    <i class="fas fa-info-circle" style="color: #059669;"></i>
+                    <p>
+                        <strong>Note:</strong> Approving this change will:
+                    </p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: #065f46;">
+                        <li>Update the grade in the system</li>
+                        <li>Send notification to staff and student</li>
+                        <li>Create an audit log entry</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('approveModal')">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <button class="btn-success" onclick="approveRequest()">
+                    <i class="fas fa-check"></i>
+                    Approve Change
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reject Modal -->
+    <div class="modal" id="rejectModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-times-circle"></i>
+                    Reject Grade Change
+                </h3>
+                <button class="close-modal" onclick="closeModal('rejectModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="grade-info" style="background: #fee2e2;" id="rejectInfo">
+                    <i class="fas fa-exclamation-triangle" style="color: #dc2626;"></i>
+                    <div class="grade-details">
+                        <h4 id="rejectStudentName">Juma Kombo</h4>
+                        <p id="rejectGradeDetails">CS101: 67% → 72% (Downgrade)</p>
+                    </div>
+                </div>
+
+                <div class="reason-box" id="rejectReasonBox">
+                    <h4><i class="fas fa-quote-right"></i> Staff Reason</h4>
+                    <p id="rejectReason">Absent in final exam, requires verification and documentation</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="rejectReason" style="color: var(--danger);">
+                        <i class="fas fa-pen"></i>
+                        Reason for Rejection <span style="color: var(--danger);">*</span>
+                    </label>
+                    <textarea class="form-control" id="rejectReasonInput" rows="4" placeholder="Explain why you are rejecting this request..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="notifyOnReject" checked>
+                        <span style="margin-left: 0.5rem;">Notify staff and student with reason</span>
+                    </label>
+                </div>
+
+                <div class="warning-box">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>
+                        <strong>Warning:</strong> Rejecting this request will:
+                    </p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: #92400e;">
+                        <li>Keep the original grade unchanged</li>
+                        <li>Send rejection reason to staff and student</li>
+                        <li>Staff may need to submit new request</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('rejectModal')">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <button class="btn-danger" onclick="rejectRequest()">
+                    <i class="fas fa-times"></i>
+                    Reject Request
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Details Modal -->
+    <div class="modal" id="viewModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-info-circle"></i>
+                    Grade Change Request Details
+                </h3>
+                <button class="close-modal" onclick="closeModal('viewModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-user-graduate"></i>
+                            Student Name
+                        </div>
+                        <div class="detail-value" id="viewStudentName">Juma Kombo</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-id-card"></i>
+                            Student ID
+                        </div>
+                        <div class="detail-value" id="viewStudentId">STU/2024/003</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-book"></i>
+                            Course
+                        </div>
+                        <div class="detail-value" id="viewCourse">CS101 - Programming</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            Staff
+                        </div>
+                        <div class="detail-value" id="viewStaff">Dr. Sarah Mushi</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-calendar"></i>
+                            Request Date
+                        </div>
+                        <div class="detail-value" id="viewDate">2024-02-19 10:30 AM</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-tag"></i>
+                            Request Type
+                        </div>
+                        <div class="detail-value" id="viewType">
+                            <span class="grade-badge grade-old">67%</span>
+                            <i class="fas fa-arrow-right" style="margin: 0 0.5rem;"></i>
+                            <span class="grade-badge grade-new">72%</span>
+                            <span style="color: var(--danger); margin-left: 0.5rem;">Downgrade</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="reason-box">
+                    <h4><i class="fas fa-quote-right"></i> Staff Reason</h4>
+                    <p id="viewReason">Absent in final exam, requires verification and documentation. Student was absent for 3 consecutive days during exam week. Need to verify medical documentation or valid excuse.</p>
+                </div>
+
+                <h4 style="margin: 1.5rem 0 1rem;">Request Timeline</h4>
+                <div style="position: relative; padding-left: 2rem;">
+                    <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: #e5e7eb;"></div>
+                    
+                    <div style="position: relative; margin-bottom: 1.5rem;">
+                        <div style="position: absolute; left: -2.1rem; top: 0; width: 1rem; height: 1rem; background: var(--primary); border-radius: 50%; border: 2px solid white;"></div>
+                        <div style="font-weight: 600;">Request Submitted</div>
+                        <div style="font-size: 0.85rem; color: var(--gray);">2024-02-19 10:30 AM by Dr. Sarah Mushi</div>
+                    </div>
+
+                    <div style="position: relative; margin-bottom: 1.5rem;">
+                        <div style="position: absolute; left: -2.1rem; top: 0; width: 1rem; height: 1rem; background: var(--warning); border-radius: 50%; border: 2px solid white;"></div>
+                        <div style="font-weight: 600;">Pending Admin Review</div>
+                        <div style="font-size: 0.85rem; color: var(--gray);">Awaiting your decision</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Attachments</label>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <div style="padding: 0.5rem 1rem; background: #f3f4f6; border-radius: 8px; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-file-pdf" style="color: #dc2626;"></i>
+                            <span>attendance_record.pdf</span>
+                            <i class="fas fa-download" style="color: var(--primary); cursor: pointer;"></i>
+                        </div>
+                        <div style="padding: 0.5rem 1rem; background: #f3f4f6; border-radius: 8px; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-file-image" style="color: #2563eb;"></i>
+                            <span>medical_note.jpg</span>
+                            <i class="fas fa-download" style="color: var(--primary); cursor: pointer;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('viewModal')">
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+                <button class="btn-success" onclick="showApproveFromView()">
+                    <i class="fas fa-check"></i>
+                    Approve
+                </button>
+                <button class="btn-danger" onclick="showRejectFromView()">
+                    <i class="fas fa-times"></i>
+                    Reject
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Chart Initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            // Status Distribution Chart
+            const statusCtx = document.getElementById('statusChart').getContext('2d');
+            new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pending', 'Approved', 'Rejected'],
+                    datasets: [{
+                        data: [12, 18, 5],
+                        backgroundColor: ['#f59e0b', '#10b981', '#ef4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            // Trend Chart
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+            new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                    datasets: [{
+                        label: 'Requests',
+                        data: [8, 12, 15, 10],
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Course Chart
+            const courseCtx = document.getElementById('courseChart').getContext('2d');
+            new Chart(courseCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['CS101', 'CS201', 'CS301', 'CS401', 'CS501'],
+                    datasets: [{
+                        label: 'Requests',
+                        data: [15, 12, 8, 5, 3],
+                        backgroundColor: '#818cf8',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        });
+
+        // Filter Requests
+        function filterRequests(filter) {
+            const rows = document.querySelectorAll('#requestsTable tbody tr');
+            const filterTabs = document.querySelectorAll('.filter-tab');
+            
+            filterTabs.forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.textContent.toLowerCase().includes(filter)) {
+                    tab.classList.add('active');
+                }
+            });
+
+            rows.forEach(row => {
+                if (filter === 'all') {
+                    row.style.display = '';
+                } else if (filter === 'urgent') {
+                    if (row.dataset.urgent === 'true') {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                } else {
+                    if (row.dataset.status === filter) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                }
+            });
+
+            showToast(`Showing ${filter} requests`, 'info');
+        }
+
+        // Search Requests
+        function searchRequests() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#requestsTable tbody tr');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            showToast(`Found ${visibleCount} results`, 'info');
+        }
+
+        // Show Approve Modal
+        function showApproveModal(requestId) {
+            // In real app, fetch request details by ID
+            document.getElementById('approveStudentName').textContent = 'Juma Kombo';
+            document.getElementById('approveGradeDetails').textContent = 'CS101: 67% → 72% (Downgrade)';
+            document.getElementById('approveReason').textContent = 'Absent in final exam, requires verification and documentation';
+            document.getElementById('approveModal').classList.add('active');
+        }
+
+        // Show Reject Modal
+        function showRejectModal(requestId) {
+            document.getElementById('rejectStudentName').textContent = 'Juma Kombo';
+            document.getElementById('rejectGradeDetails').textContent = 'CS101: 67% → 72% (Downgrade)';
+            document.getElementById('rejectReason').textContent = 'Absent in final exam, requires verification and documentation';
+            document.getElementById('rejectModal').classList.add('active');
+        }
+
+        // View Request Details
+        function viewRequestDetails(requestId) {
+            document.getElementById('viewModal').classList.add('active');
+        }
+
+        // Show Approve from View
+        function showApproveFromView() {
+            closeModal('viewModal');
+            showApproveModal('current');
+        }
+
+        // Show Reject from View
+        function showRejectFromView() {
+            closeModal('viewModal');
+            showRejectModal('current');
+        }
+
+        // Approve Request
+        function approveRequest() {
+            const comment = document.getElementById('approveComment').value;
+            const notify = document.getElementById('notifyOnApprove').checked;
+
+            // In real app, send to backend
+            console.log('Approving request with comment:', comment, 'notify:', notify);
+
+            showToast('Grade change approved successfully! Staff and student notified.', 'success');
+            closeModal('approveModal');
+            
+            // Update UI
+            setTimeout(() => {
+                location.reload(); // In real app, update dynamically
+            }, 2000);
+        }
+
+        // Reject Request
+        function rejectRequest() {
+            const reason = document.getElementById('rejectReasonInput').value;
+            const notify = document.getElementById('notifyOnReject').checked;
+
+            if (!reason) {
+                showToast('Please provide a reason for rejection', 'error');
+                return;
+            }
+
+            if (reason.length < 20) {
+                showToast('Reason must be at least 20 characters', 'error');
+                return;
+            }
+
+            console.log('Rejecting request with reason:', reason, 'notify:', notify);
+            showToast('Grade change rejected. Staff and student notified with reason.', 'warning');
+            closeModal('rejectModal');
+            
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        }
+
+        // Show Notifications
+        function showNotifications() {
+            showToast('You have 12 unread notifications', 'info');
+        }
+
+        // Show Date Filter
+        function showDateFilter() {
+            showToast('Date filter coming soon', 'info');
+        }
+
+        // Export Functions
+        function exportToPDF() {
+            showToast('Exporting to PDF...', 'info');
+            setTimeout(() => {
+                showToast('PDF exported successfully', 'success');
+            }, 2000);
+        }
+
+        function exportToExcel() {
+            showToast('Exporting to Excel...', 'info');
+            setTimeout(() => {
+                showToast('Excel exported successfully', 'success');
+            }, 2000);
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        // Close Modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Show Toast
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'warning') icon = 'exclamation-triangle';
+            if (type === 'error') icon = 'times-circle';
+            
+            toast.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <div class="toast-message">${message}</div>
+                <button class="toast-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>

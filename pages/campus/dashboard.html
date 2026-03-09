@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Portal - Campus Life Management | University Ecosystem</title>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #818cf8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light: #f3f4f6;
+            --white: #ffffff;
+            --success: #10b981;
+            --campus-primary: #e11d48;
+            --campus-secondary: #be123c;
+            --campus-accent: #fb7185;
+            --gradient-primary: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+            --gradient-success: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            --gradient-warning: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            --gradient-campus: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 30px rgba(0,0,0,0.15);
+            --radius: 12px;
+            --radius-lg: 20px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f5f9;
+            color: var(--dark);
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.2);
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .sidebar-header .logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--campus-primary), var(--campus-secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            box-shadow: 0 10px 20px rgba(225,29,72,0.3);
+        }
+
+        .sidebar-header .logo i {
+            font-size: 2rem;
+            color: white;
+        }
+
+        .sidebar-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            color: #94a3b8;
+        }
+
+        .user-info {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, var(--campus-primary), var(--campus-secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            border: 3px solid rgba(255,255,255,0.2);
+        }
+
+        .user-details h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-details p {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            color: #94a3b8;
+        }
+
+        .nav-menu {
+            padding: 1.5rem 0;
+        }
+
+        .nav-item {
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: rgba(255,255,255,0.7);
+            transition: all 0.3s;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(225,29,72,0.2);
+            color: white;
+            border-left-color: var(--campus-primary);
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item span {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .nav-item .badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+            background: #f8fafc;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .page-title h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--campus-primary), var(--campus-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .breadcrumb a {
+            color: var(--gray);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--campus-primary);
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .action-btn {
+            position: relative;
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            background: var(--light);
+            color: var(--campus-primary);
+            transform: scale(1.1);
+        }
+
+        .action-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--danger);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            transition: all 0.3s;
+            background: var(--light);
+        }
+
+        .user-dropdown:hover {
+            background: #e5e7eb;
+        }
+
+        .user-dropdown img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .user-dropdown span {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            border: 1px solid rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--campus-primary), var(--campus-secondary));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.red {
+            background: #ffe4e6;
+            color: var(--campus-primary);
+        }
+
+        .stat-icon.rose {
+            background: #fff1f2;
+            color: var(--campus-secondary);
+        }
+
+        .stat-icon.pink {
+            background: #fce7f3;
+            color: var(--campus-accent);
+        }
+
+        .stat-icon.purple {
+            background: #f3e8ff;
+            color: #a855f7;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stat-change.positive {
+            color: var(--success);
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        /* Welcome Banner */
+        .welcome-banner {
+            background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .welcome-text h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-text p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .campus-badge {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .welcome-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .quick-action-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .quick-action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--campus-primary);
+        }
+
+        .quick-action-card i {
+            font-size: 2rem;
+            color: var(--campus-primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .quick-action-card span {
+            display: block;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .quick-action-card small {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-header h3 i {
+            color: var(--campus-primary);
+            font-size: 1.4rem;
+        }
+
+        .view-all {
+            color: var(--campus-primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .view-all:hover {
+            color: var(--campus-secondary);
+            transform: translateX(5px);
+        }
+
+        /* Accommodation Cards */
+        .accommodation-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .room-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .room-card {
+            background: #f8fafc;
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+
+        .room-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--campus-primary);
+        }
+
+        .room-image {
+            height: 160px;
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255,255,255,0.3);
+            font-size: 3rem;
+        }
+
+        .room-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.25rem 1rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(255,255,255,0.9);
+            color: var(--campus-primary);
+        }
+
+        .room-content {
+            padding: 1.5rem;
+        }
+
+        .room-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .room-location {
+            color: var(--gray);
+            font-size: 0.85rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .room-features {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .room-features i {
+            color: var(--campus-primary);
+        }
+
+        .room-price {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--campus-primary);
+            margin-bottom: 1rem;
+        }
+
+        .room-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-room {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+
+        .btn-book {
+            background: var(--campus-primary);
+            color: white;
+        }
+
+        .btn-book:hover {
+            background: #be123c;
+        }
+
+        .btn-details {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .btn-details:hover {
+            background: #e5e7eb;
+        }
+
+        /* Transport Section */
+        .transport-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .shuttle-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .shuttle-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: var(--radius);
+            border-left: 4px solid var(--campus-primary);
+        }
+
+        .shuttle-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .shuttle-details {
+            flex: 1;
+        }
+
+        .shuttle-route {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .shuttle-time {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .shuttle-time i {
+            margin-right: 0.25rem;
+        }
+
+        .shuttle-status {
+            padding: 0.25rem 1rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-on-time {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-delayed {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        /* Cafeteria Section */
+        .cafeteria-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .menu-card {
+            background: #f8fafc;
+            border-radius: var(--radius);
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        .menu-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .menu-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .menu-price {
+            color: var(--campus-primary);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .menu-order {
+            background: var(--light);
+            border: none;
+            padding: 0.25rem 1rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .menu-order:hover {
+            background: var(--campus-primary);
+            color: white;
+        }
+
+        /* Health Center */
+        .health-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .appointment-card {
+            background: linear-gradient(135deg, #f8fafc, #ffffff);
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .appointment-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .appointment-doctor {
+            font-weight: 600;
+        }
+
+        .appointment-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .appointment-confirmed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .appointment-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .appointment-details {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Sports */
+        .sports-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .facility-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .facility-card {
+            background: #f8fafc;
+            border-radius: var(--radius);
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .facility-card:hover {
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            color: white;
+        }
+
+        .facility-card:hover i {
+            color: white;
+        }
+
+        .facility-card i {
+            font-size: 2rem;
+            color: var(--campus-primary);
+            margin-bottom: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .facility-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .facility-time {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        /* Events */
+        .events-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .event-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .event-item:last-child {
+            border-bottom: none;
+        }
+
+        .event-date {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .event-date .day {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .event-date .month {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .event-details {
+            flex: 1;
+        }
+
+        .event-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .event-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .event-meta i {
+            margin-right: 0.25rem;
+        }
+
+        .event-register {
+            color: var(--campus-primary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Lost & Found */
+        .lostfound-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .lostfound-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .lostfound-card {
+            background: #f8fafc;
+            border-radius: var(--radius);
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .lostfound-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        .lostfound-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .lostfound-info {
+            flex: 1;
+        }
+
+        .lostfound-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .lostfound-location {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        /* Charts Row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .chart-header h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-header h4 i {
+            color: var(--campus-primary);
+        }
+
+        .chart-period {
+            padding: 0.25rem 0.75rem;
+            background: var(--light);
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .chart-container {
+            height: 200px;
+            position: relative;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .modal-content.large {
+            max-width: 800px;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, var(--campus-primary), var(--campus-secondary));
+            color: white;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .close-modal {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        /* Booking Modal */
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .time-slot {
+            padding: 0.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .time-slot:hover {
+            border-color: var(--campus-primary);
+            background: #fef2f2;
+        }
+
+        .time-slot.active {
+            background: var(--campus-primary);
+            color: white;
+            border-color: var(--campus-primary);
+        }
+
+        .time-slot.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--campus-primary);
+            box-shadow: 0 0 0 3px rgba(225,29,72,0.1);
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--campus-primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--campus-secondary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            transform: translateY(-2px);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+
+        .toast {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideInRight 0.3s ease-out;
+            border-left: 4px solid;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left-color: var(--success);
+        }
+
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        .toast.info {
+            border-left-color: var(--info);
+        }
+
+        .toast i {
+            font-size: 1.25rem;
+        }
+
+        .toast.success i {
+            color: var(--success);
+        }
+
+        .toast.warning i {
+            color: var(--warning);
+        }
+
+        .toast.error i {
+            color: var(--danger);
+        }
+
+        .toast.info i {
+            color: var(--info);
+        }
+
+        .toast-message {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        .toast-close {
+            background: transparent;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .sidebar-header h3,
+            .sidebar-header p,
+            .user-details,
+            .nav-item span {
+                display: none;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 1rem;
+            }
+
+            .nav-item i {
+                font-size: 1.3rem;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+
+            .welcome-banner {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .room-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .menu-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .facility-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .time-slots {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+            }
+
+            .modal-footer button {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .facility-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .shuttle-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .event-item {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .event-date {
+                width: 100%;
+                flex-direction: row;
+                gap: 0.5rem;
+                height: auto;
+                padding: 0.5rem;
+            }
+
+            .event-date .day {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+
+            <div class="user-info">
+                <div class="user-avatar">MJ</div>
+                <div class="user-details">
+                    <h4>Mrisho Jumaa</h4>
+                    <p>IMC/BIT/2123336</p>
+                </div>
+            </div>
+
+            <div class="nav-menu">
+                <div class="nav-item active">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-bed"></i>
+                    <span>Accommodation</span>
+                    <span class="badge">Room 204</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-bus"></i>
+                    <span>Transport</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-utensils"></i>
+                    <span>Cafeteria</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-hospital"></i>
+                    <span>Health Center</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-futbol"></i>
+                    <span>Sports</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Events</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-search"></i>
+                    <span>Lost & Found</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>Messages</span>
+                    <span class="badge">3</span>
+                </div>
+            </div>
+        </div>
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title">
+                    <div>
+                        <h2>Campus Life Management</h2>
+                        <div class="breadcrumb">
+                            <a href="#">Home</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <a href="#">Campus</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <span>Dashboard</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="top-bar-actions">
+                    <button class="action-btn" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="action-badge">5</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-envelope"></i>
+                        <span class="action-badge">3</span>
+                    </button>
+                    <div class="user-dropdown">
+                        <img src=C:\Users\kado\Desktop\Ecosystem\Screenshot_20260209-161243~2.png alt="Profile">
+                        <span>Mrisho Juma</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <div class="welcome-text">
+                    <h2>Karibu Campus Life!</h2>
+                    <p>Jumatatu, 19 Februari 2026 • Muhula wa Pili</p>
+                </div>
+                <div class="campus-badge">
+                    <i class="fas fa-id-card"></i>
+                    Resident: Hall A - Room 204
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Room Balance</span>
+                        <div class="stat-icon red">
+                            <i class="fas fa-bed"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">TZS 600,000</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Paid in full</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Meal Plan</span>
+                        <div class="stat-icon rose">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">Breakfast</div>
+                    <div class="stat-change">
+                        <span>Next: Tomorrow 7AM</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Health Appointments</span>
+                        <div class="stat-icon pink">
+                            <i class="fas fa-hospital"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">1</div>
+                    <div class="stat-change negative">
+                        <i class="fas fa-clock"></i>
+                        <span>Pending</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Events This Week</span>
+                        <div class="stat-icon purple">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">4</div>
+                    <div class="stat-change">
+                        <span>2 today</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="quick-action-card" onclick="reportIssue()">
+                    <i class="fas fa-tools"></i>
+                    <span>Report Issue</span>
+                    <small>Maintenance</small>
+                </div>
+                <div class="quick-action-card" onclick="bookFacility()">
+                    <i class="fas fa-futbol"></i>
+                    <span>Book Facility</span>
+                    <small>Sports</small>
+                </div>
+                <div class="quick-action-card" onclick="orderFood()">
+                    <i class="fas fa-pizza"></i>
+                    <span>Order Food</span>
+                    <small>Cafeteria</small>
+                </div>
+                <div class="quick-action-card" onclick="scheduleAppointment()">
+                    <i class="fas fa-calendar-plus"></i>
+                    <span>Appointment</span>
+                    <small>Health</small>
+                </div>
+                <div class="quick-action-card" onclick="reportLost()">
+                    <i class="fas fa-search"></i>
+                    <span>Report Lost</span>
+                    <small>Item</small>
+                </div>
+                <div class="quick-action-card" onclick="viewShuttle()">
+                    <i class="fas fa-bus"></i>
+                    <span>Shuttle Times</span>
+                    <small>Transport</small>
+                </div>
+            </div>
+
+            <!-- Main Grid -->
+            <div class="main-grid">
+                <!-- Left Column - Accommodation & Transport -->
+                <div>
+                    <!-- Accommodation -->
+                    <div class="accommodation-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-bed"></i>
+                                My Accommodation
+                            </h3>
+                            <a href="#" class="view-all">
+                                View All <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="room-grid">
+                            <div class="room-card">
+                                <div class="room-image">
+                                    <i class="fas fa-building"></i>
+                                    <span class="room-badge">Current Room</span>
+                                </div>
+                                <div class="room-content">
+                                    <div class="room-title">Hall A - Room 204</div>
+                                    <div class="room-location">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        Block A, 2nd Floor
+                                    </div>
+                                    <div class="room-features">
+                                        <span><i class="fas fa-wifi"></i> WiFi</span>
+                                        <span><i class="fas fa-shower"></i> Private</span>
+                                        <span><i class="fas fa-fan"></i> AC</span>
+                                    </div>
+                                    <div class="room-price">TZS 300,000/month</div>
+                                    <div class="room-actions">
+                                        <button class="btn-room btn-details" onclick="viewRoom('Hall A - 204')">
+                                            <i class="fas fa-info"></i> Details
+                                        </button>
+                                        <button class="btn-room btn-book" onclick="extendStay()">
+                                            <i class="fas fa-clock"></i> Extend
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="room-card">
+                                <div class="room-image">
+                                    <i class="fas fa-bed"></i>
+                                    <span class="room-badge">Available</span>
+                                </div>
+                                <div class="room-content">
+                                    <div class="room-title">Block D - Room 115</div>
+                                    <div class="room-location">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        Block B, 3rd Floor
+                                    </div>
+                                    <div class="room-features">
+                                        <span><i class="fas fa-wifi"></i> WiFi</span>
+                                        <span><i class="fas fa-shower"></i> Shared</span>
+                                        <span><i class="fas fa-snowflake"></i> AC</span>
+                                    </div>
+                                    <div class="room-price">TZS 250,000/month</div>
+                                    <div class="room-actions">
+                                        <button class="btn-room btn-details" onclick="viewRoom('Hall B - 315')">
+                                            <i class="fas fa-info"></i> Details
+                                        </button>
+                                        <button class="btn-room btn-book" onclick="applyRoom('Hall B - 315')">
+                                            <i class="fas fa-check"></i> Apply
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transport -->
+                    <div class="transport-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-bus"></i>
+                                Campus Shuttle
+                            </h3>
+                            <a href="#" class="view-all">
+                                Full Schedule <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="shuttle-list">
+                            <div class="shuttle-item">
+                                <div class="shuttle-icon">
+                                    <i class="fas fa-bus"></i>
+                                </div>
+                                <div class="shuttle-details">
+                                    <div class="shuttle-route">Main Campus ↔ Hostels</div>
+                                    <div class="shuttle-time">
+                                        <span><i class="fas fa-clock"></i> Next: 10:30 AM</span>
+                                        <span><i class="fas fa-clock"></i> Frequency: 30 min</span>
+                                    </div>
+                                </div>
+                                <span class="shuttle-status status-on-time">On Time</span>
+                            </div>
+
+                            <div class="shuttle-item">
+                                <div class="shuttle-icon">
+                                    <i class="fas fa-bus"></i>
+                                </div>
+                                <div class="shuttle-details">
+                                    <div class="shuttle-route">Library ↔ Sports Complex</div>
+                                    <div class="shuttle-time">
+                                        <span><i class="fas fa-clock"></i> Next: 11:15 AM</span>
+                                        <span><i class="fas fa-clock"></i> Frequency: 45 min</span>
+                                    </div>
+                                </div>
+                                <span class="shuttle-status status-on-time">On Time</span>
+                            </div>
+
+                            <div class="shuttle-item">
+                                <div class="shuttle-icon">
+                                    <i class="fas fa-bus"></i>
+                                </div>
+                                <div class="shuttle-details">
+                                    <div class="shuttle-route">Medical Center ↔ Town</div>
+                                    <div class="shuttle-time">
+                                        <span><i class="fas fa-clock"></i> Next: 12:00 PM</span>
+                                        <span><i class="fas fa-clock"></i> Frequency: 60 min</span>
+                                    </div>
+                                </div>
+                                <span class="shuttle-status status-delayed">Delayed 10 min</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cafeteria -->
+                    <div class="cafeteria-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-utensils"></i>
+                                Today's Menu
+                            </h3>
+                            <a href="#" class="view-all">
+                                Full Menu <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="menu-grid">
+                            <div class="menu-card">
+                                <div class="menu-icon">
+                                    <i class="fas fa-egg"></i>
+                                </div>
+                                <div class="menu-name">Breakfast</div>
+                                <div class="menu-price">TZS 5,000</div>
+                                <button class="menu-order" onclick="orderItem('Breakfast')">Order</button>
+                            </div>
+
+                            <div class="menu-card">
+                                <div class="menu-icon">
+                                    <i class="fas fa-hamburger"></i>
+                                </div>
+                                <div class="menu-name">Lunch</div>
+                                <div class="menu-price">TZS 8,000</div>
+                                <button class="menu-order" onclick="orderItem('Lunch')">Order</button>
+                            </div>
+
+                            <div class="menu-card">
+                                <div class="menu-icon">
+                                    <i class="fas fa-drumstick-bite"></i>
+                                </div>
+                                <div class="menu-name">Dinner</div>
+                                <div class="menu-price">TZS 10,000</div>
+                                <button class="menu-order" onclick="orderItem('Dinner')">Order</button>
+                            </div>
+
+                            <div class="menu-card">
+                                <div class="menu-icon">
+                                    <i class="fas fa-coffee"></i>
+                                </div>
+                                <div class="menu-name">Snacks</div>
+                                <div class="menu-price">TZS 3,000</div>
+                                <button class="menu-order" onclick="orderItem('Snacks')">Order</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column - Health, Sports, Events -->
+                <div>
+                    <!-- Health Center -->
+                    <div class="health-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-hospital"></i>
+                                Health Center
+                            </h3>
+                            <a href="#" class="view-all">
+                                Book Now <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="appointment-card">
+                            <div class="appointment-header">
+                                <span class="appointment-doctor">Dr. Mrisho Juma</span>
+                                <span class="appointment-status appointment-confirmed">Confirmed</span>
+                            </div>
+                            <div class="appointment-details">
+                                <span><i class="fas fa-calendar"></i> Feb 20, 2026</span>
+                                <span><i class="fas fa-clock"></i> 10:30 AM</span>
+                                <span><i class="fas fa-stethoscope"></i> General Checkup</span>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                                <button class="btn-room btn-details" style="flex: 1;" onclick="rescheduleAppointment()">
+                                    Reschedule
+                                </button>
+                                <button class="btn-room btn-book" style="flex: 1;" onclick="cancelAppointment()">
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 1rem;">
+                            <h4 style="margin-bottom: 0.75rem;">Available Doctors</h4>
+                            <div style="display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem;">
+                                <div style="min-width: 100px; text-align: center;">
+                                    <div style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #e11d48, #be123c); margin: 0 auto 0.5rem; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">SM</div>
+                                    <div style="font-weight: 600; font-size: 0.8rem;">Dr. Aisha</div>
+                                    <div style="font-size: 0.7rem; color: var(--gray);">General</div>
+                                </div>
+                                <div style="min-width: 100px; text-align: center;">
+                                    <div style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #e11d48, #be123c); margin: 0 auto 0.5rem; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">JM</div>
+                                    <div style="font-weight: 600; font-size: 0.8rem;">Dr. Juma</div>
+                                    <div style="font-size: 0.7rem; color: var(--gray);">Dental</div>
+                                </div>
+                                <div style="min-width: 100px; text-align: center;">
+                                    <div style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #e11d48, #be123c); margin: 0 auto 0.5rem; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">AM</div>
+                                    <div style="font-weight: 600; font-size: 0.8rem;">Dr. Halimah</div>
+                                    <div style="font-size: 0.7rem; color: var(--gray);">Optician</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sports Facilities -->
+                    <div class="sports-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-futbol"></i>
+                                Sports Facilities
+                            </h3>
+                            <a href="#" class="view-all">
+                                Book <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="facility-grid">
+                            <div class="facility-card" onclick="bookFacility('Basketball Court')">
+                                <i class="fas fa-basketball-ball"></i>
+                                <div class="facility-name">Basketball</div>
+                                <div class="facility-time">8AM - 10PM</div>
+                            </div>
+                            <div class="facility-card" onclick="bookFacility('Tennis Court')">
+                                <i class="fas fa-table-tennis"></i>
+                                <div class="facility-name">Tennis</div>
+                                <div class="facility-time">9AM - 9PM</div>
+                            </div>
+                            <div class="facility-card" onclick="bookFacility('Swimming Pool')">
+                                <i class="fas fa-swimmer"></i>
+                                <div class="facility-name">Swimming</div>
+                                <div class="facility-time">6AM - 8PM</div>
+                            </div>
+                            <div class="facility-card" onclick="bookFacility('Gym')">
+                                <i class="fas fa-dumbbell"></i>
+                                <div class="facility-name">Gym</div>
+                                <div class="facility-time">24 Hours</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Events -->
+                    <div class="events-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-calendar-alt"></i>
+                                Campus Events
+                            </h3>
+                            <a href="#" class="view-all">
+                                View All <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="event-item">
+                            <div class="event-date">
+                                <span class="day">19</span>
+                                <span class="month">FEB</span>
+                            </div>
+                            <div class="event-details">
+                                <div class="event-title">Career Fair 2026</div>
+                                <div class="event-meta">
+                                    <span><i class="fas fa-clock"></i> 10:00 AM</span>
+                                    <span><i class="fas fa-map-marker"></i> Main Hall</span>
+                                </div>
+                                <div class="event-register" onclick="registerEvent('Career Fair')">Register Now →</div>
+                            </div>
+                        </div>
+
+                        <div class="event-item">
+                            <div class="event-date">
+                                <span class="day">20</span>
+                                <span class="month">FEB</span>
+                            </div>
+                            <div class="event-details">
+                                <div class="event-title">Inter-University Sports</div>
+                                <div class="event-meta">
+                                    <span><i class="fas fa-clock"></i> 2:00 PM</span>
+                                    <span><i class="fas fa-map-marker"></i> Sports Complex</span>
+                                </div>
+                                <div class="event-register" onclick="registerEvent('Sports Tournament')">Join Team →</div>
+                            </div>
+                        </div>
+
+                        <div class="event-item">
+                            <div class="event-date">
+                                <span class="day">22</span>
+                                <span class="month">FEB</span>
+                            </div>
+                            <div class="event-details">
+                                <div class="event-title">Cultural Night</div>
+                                <div class="event-meta">
+                                    <span><i class="fas fa-clock"></i> 6:00 PM</span>
+                                    <span><i class="fas fa-map-marker"></i> Amphitheater</span>
+                                </div>
+                                <div class="event-register" onclick="registerEvent('Cultural Night')">Get Tickets →</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lost & Found -->
+                    <div class="lostfound-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-search"></i>
+                                Lost & Found
+                            </h3>
+                            <a href="#" class="view-all">
+                                Report <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="lostfound-grid">
+                            <div class="lostfound-card" onclick="viewItem('Lost Keys')">
+                                <div class="lostfound-icon">
+                                    <i class="fas fa-key"></i>
+                                </div>
+                                <div class="lostfound-info">
+                                    <div class="lostfound-title">Lost Keys</div>
+                                    <div class="lostfound-location">Library - Feb 18</div>
+                                </div>
+                            </div>
+
+                            <div class="lostfound-card" onclick="viewItem('Found ID Card')">
+                                <div class="lostfound-icon">
+                                    <i class="fas fa-id-card"></i>
+                                </div>
+                                <div class="lostfound-info">
+                                    <div class="lostfound-title">Found ID Card</div>
+                                    <div class="lostfound-location">Cafeteria - Feb 19</div>
+                                </div>
+                            </div>
+
+                            <div class="lostfound-card" onclick="viewItem('Lost Phone')">
+                                <div class="lostfound-icon">
+                                    <i class="fas fa-mobile-alt"></i>
+                                </div>
+                                <div class="lostfound-info">
+                                    <div class="lostfound-title">Lost Phone</div>
+                                    <div class="lostfound-location">Sports Complex - Feb 17</div>
+                                </div>
+                            </div>
+
+                            <div class="lostfound-card" onclick="viewItem('Found Laptop')">
+                                <div class="lostfound-icon">
+                                    <i class="fas fa-laptop"></i>
+                                </div>
+                                <div class="lostfound-info">
+                                    <div class="lostfound-title">Found Laptop</div>
+                                    <div class="lostfound-location">Lecture Hall - Feb 18</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-pie"></i>
+                            Facility Usage
+                        </h4>
+                        <span class="chart-period">This Week</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="facilityChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-line"></i>
+                            Cafeteria Sales
+                        </h4>
+                        <span class="chart-period">Last 7 Days</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="cafeteriaChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>
+                            <i class="fas fa-chart-bar"></i>
+                            Health Appointments
+                        </h4>
+                        <span class="chart-period">By Department</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="healthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal" id="bookingModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-calendar-check"></i>
+                    Book Facility
+                </h3>
+                <button class="close-modal" onclick="closeModal('bookingModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Facility</label>
+                    <select class="form-control" id="facilitySelect">
+                        <option>Basketball Court</option>
+                        <option>Tennis Court</option>
+                        <option>Swimming Pool</option>
+                        <option>Gym</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" class="form-control" id="bookingDate">
+                </div>
+
+                <div class="form-group">
+                    <label>Available Time Slots</label>
+                    <div class="time-slots">
+                        <div class="time-slot" onclick="selectTime(this)">8:00 AM</div>
+                        <div class="time-slot" onclick="selectTime(this)">9:00 AM</div>
+                        <div class="time-slot" onclick="selectTime(this)">10:00 AM</div>
+                        <div class="time-slot" onclick="selectTime(this)">11:00 AM</div>
+                        <div class="time-slot" onclick="selectTime(this)">12:00 PM</div>
+                        <div class="time-slot" onclick="selectTime(this)">1:00 PM</div>
+                        <div class="time-slot" onclick="selectTime(this)">2:00 PM</div>
+                        <div class="time-slot" onclick="selectTime(this)">3:00 PM</div>
+                        <div class="time-slot" onclick="selectTime(this)">4:00 PM</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Duration (hours)</label>
+                    <select class="form-control">
+                        <option>1 hour</option>
+                        <option>2 hours</option>
+                        <option>3 hours</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('bookingModal')">Cancel</button>
+                <button class="btn-primary" onclick="confirmBooking()">Confirm Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Chart Initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            // Facility Usage Chart
+            const facilityCtx = document.getElementById('facilityChart').getContext('2d');
+            new Chart(facilityCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Gym', 'Basketball', 'Swimming', 'Tennis'],
+                    datasets: [{
+                        data: [45, 25, 20, 10],
+                        backgroundColor: ['#e11d48', '#be123c', '#fb7185', '#fda4af'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            // Cafeteria Sales Chart
+            const cafeteriaCtx = document.getElementById('cafeteriaChart').getContext('2d');
+            new Chart(cafeteriaCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Sales (TZS)',
+                        data: [450000, 520000, 480000, 600000, 750000, 800000, 550000],
+                        borderColor: '#e11d48',
+                        backgroundColor: 'rgba(225,29,72,0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Health Appointments Chart
+            const healthCtx = document.getElementById('healthChart').getContext('2d');
+            new Chart(healthCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['General', 'Dental', 'Optician', 'Pharmacy'],
+                    datasets: [{
+                        label: 'Appointments',
+                        data: [45, 25, 15, 30],
+                        backgroundColor: '#e11d48',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        });
+
+        // Accommodation Functions
+        function viewRoom(room) {
+            showToast(`Viewing details for ${room}`, 'info');
+        }
+
+        function extendStay() {
+            showToast('Opening extension request form...', 'info');
+        }
+
+        function applyRoom(room) {
+            showToast(`Applying for ${room}...`, 'info');
+            setTimeout(() => {
+                showToast('Application submitted successfully!', 'success');
+            }, 1500);
+        }
+
+        // Transport Functions
+        function viewShuttle() {
+            showToast('Loading full shuttle schedule...', 'info');
+        }
+
+        // Cafeteria Functions
+        function orderItem(item) {
+            showToast(`Ordering ${item}...`, 'info');
+            setTimeout(() => {
+                showToast(`${item} ordered successfully! Ready in 15 min`, 'success');
+            }, 1500);
+        }
+
+        // Health Functions
+        function scheduleAppointment() {
+            showToast('Opening appointment scheduler...', 'info');
+        }
+
+        function rescheduleAppointment() {
+            showToast('Opening reschedule options...', 'info');
+        }
+
+        function cancelAppointment() {
+            if (confirm('Are you sure you want to cancel this appointment?')) {
+                showToast('Appointment cancelled successfully', 'success');
+            }
+        }
+
+        // Sports Functions
+        function bookFacility(facility) {
+            document.getElementById('facilitySelect').value = facility;
+            document.getElementById('bookingModal').classList.add('active');
+        }
+
+        function selectTime(element) {
+            document.querySelectorAll('.time-slot').forEach(el => {
+                el.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+
+        function confirmBooking() {
+            showToast('Facility booked successfully!', 'success');
+            closeModal('bookingModal');
+        }
+
+        // Event Functions
+        function registerEvent(event) {
+            showToast(`Registering for ${event}...`, 'info');
+            setTimeout(() => {
+                showToast(`Registered for ${event}!`, 'success');
+            }, 1500);
+        }
+
+        // Lost & Found Functions
+        function reportLost() {
+            showToast('Opening lost item report form...', 'info');
+        }
+
+        function viewItem(item) {
+            showToast(`Viewing details for: ${item}`, 'info');
+        }
+
+        // Issue Reporting
+        function reportIssue() {
+            showToast('Opening maintenance request form...', 'info');
+        }
+
+        // Food Order
+        function orderFood() {
+            showToast('Opening cafeteria menu...', 'info');
+        }
+
+        // Notifications
+        function showNotifications() {
+            showToast('You have 5 unread notifications', 'info');
+        }
+
+        // Toast System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'warning') icon = 'exclamation-triangle';
+            if (type === 'error') icon = 'times-circle';
+            
+            toast.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <div class="toast-message">${message}</div>
+                <button class="toast-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+
+        // Close Modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>

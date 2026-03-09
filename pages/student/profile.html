@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile - University Ecosystem</title>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+      <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #818cf8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light: #f3f4f6;
+            --white: #ffffff;
+            --success: #10b981;
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-success: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            --gradient-warning: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 30px rgba(0,0,0,0.15);
+            --radius: 12px;
+            --radius-lg: 20px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f5f9;
+            color: var(--dark);
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.2);
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .sidebar-header .logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            box-shadow: 0 10px 20px rgba(79,70,229,0.3);
+        }
+
+        .sidebar-header .logo i {
+            font-size: 2rem;
+            color: white;
+        }
+
+        .sidebar-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            color: #94a3b8;
+        }
+
+        .user-info {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            border: 3px solid rgba(255,255,255,0.2);
+        }
+
+        .user-details h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-details p {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            color: #94a3b8;
+        }
+
+        .nav-menu {
+            padding: 1.5rem 0;
+        }
+
+        .nav-item {
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: rgba(255,255,255,0.7);
+            transition: all 0.3s;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(79,70,229,0.2);
+            color: white;
+            border-left-color: var(--primary);
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item span {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .nav-item .badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+            background: #f8fafc;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .page-title h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .breadcrumb a {
+            color: var(--gray);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--primary);
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .action-btn {
+            position: relative;
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            background: var(--light);
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .action-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--danger);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            transition: all 0.3s;
+            background: var(--light);
+        }
+
+        .user-dropdown:hover {
+            background: #e5e7eb;
+        }
+
+        .user-dropdown img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .user-dropdown span {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Profile Header */
+        .profile-header {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-cover {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+        }
+
+        .profile-info {
+            position: relative;
+            margin-top: 40px;
+            display: flex;
+            align-items: flex-end;
+            gap: 2rem;
+        }
+
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            border: 5px solid white;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+        }
+
+        .profile-details {
+            flex: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-name {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-title {
+            color: var(--gray);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .profile-badges {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .profile-badge {
+            padding: 0.35rem 1rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            background: var(--light);
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .profile-badge i {
+            color: var(--primary);
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-profile {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-edit {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-share {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .btn-share:hover {
+            background: #e5e7eb;
+            transform: translateY(-2px);
+        }
+
+        /* Profile Navigation */
+        .profile-nav {
+            background: white;
+            border-radius: var(--radius);
+            padding: 0.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow);
+        }
+
+        .profile-nav-item {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .profile-nav-item:hover {
+            background: var(--light);
+            color: var(--primary);
+        }
+
+        .profile-nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Profile Sections */
+        .profile-section {
+            display: none;
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .profile-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .info-card {
+            background: #f8fafc;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .info-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .info-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .info-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-value {
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .info-value.badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+        }
+
+        .badge-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Academic Records */
+        .academic-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .academic-table th {
+            text-align: left;
+            padding: 1rem;
+            background: var(--light);
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .academic-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .academic-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .grade-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .grade-A {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .grade-B {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .grade-C {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .grade-D {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        /* Documents Grid */
+        .documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .document-card {
+            background: #f8fafc;
+            border-radius: var(--radius);
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid #e5e7eb;
+        }
+
+        .document-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+            border-color: var(--primary);
+        }
+
+        .document-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .document-icon.pdf {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .document-icon.image {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .document-icon.doc {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .document-info {
+            flex: 1;
+        }
+
+        .document-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .document-meta {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        .document-size {
+            font-size: 0.7rem;
+            color: var(--gray);
+        }
+
+        /* Settings Form */
+        .settings-form {
+            max-width: 600px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* Activity Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--light);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.1rem;
+            top: 0;
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 2px solid white;
+        }
+
+        .timeline-date {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-description {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            transform: translateY(-2px);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+
+        .toast {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideInRight 0.3s ease-out;
+            border-left: 4px solid;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left-color: var(--success);
+        }
+
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        .toast.info {
+            border-left-color: var(--info);
+        }
+
+        .toast i {
+            font-size: 1.25rem;
+        }
+
+        .toast.success i {
+            color: var(--success);
+        }
+
+        .toast.warning i {
+            color: var(--warning);
+        }
+
+        .toast.error i {
+            color: var(--danger);
+        }
+
+        .toast.info i {
+            color: var(--info);
+        }
+
+        .toast-message {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        .toast-close {
+            background: transparent;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .sidebar-header h3,
+            .sidebar-header p,
+            .user-details,
+            .nav-item span {
+                display: none;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 1rem;
+            }
+
+            .nav-item i {
+                font-size: 1.3rem;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+
+            .profile-info {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .profile-actions {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .profile-nav {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding: 0.5rem;
+            }
+
+            .profile-nav-item {
+                white-space: nowrap;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .academic-table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .profile-avatar {
+                width: 100px;
+                height: 100px;
+                font-size: 2rem;
+            }
+
+            .profile-name {
+                font-size: 1.5rem;
+            }
+
+            .profile-badges {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .profile-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn-profile {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .documents-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+      </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+              <div class="sidebar">
+            <div class="sidebar-header">
+            </div>
+
+            <div class="user-info"></div>
+
+            <div class="nav-menu">
+                <div class="nav-item">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item active">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-book"></i>
+                    <span>My Courses</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-tasks"></i>
+                    <span>Assignments</span>
+                    <span class="badge">5</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Grades</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Attendance</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Fees</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-clock"></i>
+                    <span>Timetable</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>Messages</span>
+                    <span class="badge">3</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <div>
+                        <h2>Student Profile</h2>
+                        <div class="breadcrumb">
+                            <a href="#">Home</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <a href="#">Student</a>
+                            <i class="fas fa-chevron-right"></i>
+                            <span>Profile</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="top-bar-actions">
+                    <button class="action-btn" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="action-badge">5</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-envelope"></i>
+                        <span class="action-badge">3</span>
+                    </button>
+                    <div class="user-dropdown">
+                        <img src="C:\Users\kado\Desktop\Ecosystem\Screenshot_20260209-161243~2.png" alt="Profile">
+                        <span>Mrisho J.</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Header -->
+            <div class="profile-header">
+                <div class="profile-cover"></div>
+                <div class="profile-info">
+                    <div class="profile-avatar">
+                        <span>MJ</span>
+                    </div>
+                    <div class="profile-details">
+                        <h1 class="profile-name">Mrisho Juma</h1>
+                        <div class="profile-title">Bachelor of Science in Information Technology • Year 3</div>
+                        <div class="profile-badges">
+                            <span class="profile-badge">
+                                <i class="fas fa-id-card"></i>
+                                IMC/BIT/21323344
+                            </span>
+                            <span class="profile-badge">
+                                <i class="fas fa-calendar"></i>
+                                Enrolled: 2024
+                            </span>
+                            <span class="profile-badge">
+                                <i class="fas fa-flag"></i>
+                                Tanzania
+                            </span>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="btn-profile btn-edit" onclick="editProfile()">
+                            <i class="fas fa-edit"></i>
+                            Edit Profile
+                        </button>
+                        <button class="btn-profile btn-share" onclick="shareProfile()">
+                            <i class="fas fa-share-alt"></i>
+                            Share
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Navigation -->
+            <div class="profile-nav">
+                <div class="profile-nav-item active" onclick="showSection('personal')">
+                    <i class="fas fa-user"></i>
+                    Personal Info
+                </div>
+                <div class="profile-nav-item" onclick="showSection('academic')">
+                    <i class="fas fa-graduation-cap"></i>
+                    Academic Records
+                </div>
+                <div class="profile-nav-item" onclick="showSection('documents')">
+                    <i class="fas fa-file-alt"></i>
+                    Documents
+                </div>
+                <div class="profile-nav-item" onclick="showSection('activity')">
+                    <i class="fas fa-history"></i>
+                    Activity Log
+                </div>
+                <div class="profile-nav-item" onclick="showSection('settings')">
+                    <i class="fas fa-cog"></i>
+                    Settings
+                </div>
+            </div>
+
+            <!-- Personal Info Section -->
+            <div class="profile-section active" id="personal">
+                <div class="section-title">
+                    <i class="fas fa-user-circle"></i>
+                    Personal Information
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="info-header">
+                            <div class="info-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="info-title">Basic Details</div>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-user"></i> Full Name</span>
+                                <span class="info-value">Mrisho Madua Juma</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-calendar"></i> Date of Birth</span>
+                                <span class="info-value">March 15, 2002 (23 years)</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-venus-mars"></i> Gender</span>
+                                <span class="info-value">Male</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-flag"></i> Nationality</span>
+                                <span class="info-value">Tanzanian</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-heart"></i> Marital Status</span>
+                                <span class="info-value">Single</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-header">
+                            <div class="info-icon">
+                                <i class="fas fa-address-card"></i>
+                            </div>
+                            <div class="info-title">Contact Information</div>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-envelope"></i> Email</span>
+                                <span class="info-value">fixagencytech@gmail.com</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-phone"></i> Phone</span>
+                                <span class="info-value">+255 712 345 678</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-phone-alt"></i> Alternative</span>
+                                <span class="info-value">+255 756 789 012</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-map-marker-alt"></i> Address</span>
+                                <span class="info-value">123 Shaaban Robert Rd, Dar es Salaam</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-globe"></i> Emergency Contact</span>
+                                <span class="info-value">Madua Juma (Father): +255 713 456 789</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-header">
+                            <div class="info-icon">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <div class="info-title">Academic Information</div>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-id-card"></i> Student ID</span>
+                                <span class="info-value">IMC/BIT/2123244</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-book"></i> Program</span>
+                                <span class="info-value">BSc Information Technology</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-layer-group"></i> Year of Study</span>
+                                <span class="info-value">Year 3</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-calendar-check"></i> Enrollment Date</span>
+                                <span class="info-value">September 2024</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-calendar"></i> Expected Graduation</span>
+                                <span class="info-value">November 2027</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-chart-line"></i> Current GPA</span>
+                                <span class="info-value badge badge-active">3.8/4.0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-header">
+                            <div class="info-icon">
+                                <i class="fas fa-university"></i>
+                            </div>
+                            <div class="info-title">Campus Information</div>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-school"></i> Campus</span>
+                                <span class="info-value">Main Campus</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-building"></i> Faculty</span>
+                                <span class="info-value">Faculty of Science and Technology</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-users"></i> Department</span>
+                                <span class="info-value">Computer Science</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-chalkboard-teacher"></i> Supervisor</span>
+                                <span class="info-value">Dr. Mrisho Juma</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-bed"></i> Accommodation</span>
+                                <span class="info-value">Block B, Room 204</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Academic Records Section -->
+            <div class="profile-section" id="academic">
+                <div class="section-title">
+                    <i class="fas fa-graduation-cap"></i>
+                    Academic Records
+                </div>
+
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="margin-bottom: 1rem;">Current Semester (Semester 2, 2025/26)</h3>
+                    <table class="academic-table">
+                        <thead>
+                            <tr>
+                                <th>Course Code</th>
+                                <th>Course Name</th>
+                                <th>Credits</th>
+                                <th>Grade</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>CS301</strong></td>
+                                <td>Database Systems</td>
+                                <td>4</td>
+                                <td><span class="grade-badge grade-A">A (85%)</span></td>
+                                <td><span class="badge badge-active">Completed</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>CS302</strong></td>
+                                <td>Computer Networks</td>
+                                <td>4</td>
+                                <td><span class="grade-badge grade-B">B+ (78%)</span></td>
+                                <td><span class="badge badge-active">Completed</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>CS303</strong></td>
+                                <td>Operating Systems</td>
+                                <td>4</td>
+                                <td><span class="grade-badge grade-A">A- (82%)</span></td>
+                                <td><span class="badge badge-active">Completed</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>CS304</strong></td>
+                                <td>Software Engineering</td>
+                                <td>3</td>
+                                <td><span class="grade-badge grade-B">B (75%)</span></td>
+                                <td><span class="badge badge-pending">In Progress</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>CS305</strong></td>
+                                <td>Artificial Intelligence</td>
+                                <td>3</td>
+                                <td><span class="grade-badge grade-A">A (88%)</span></td>
+                                <td><span class="badge badge-active">Completed</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div>
+                    <h3 style="margin-bottom: 1rem;">Academic Summary</h3>
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <div class="info-header">
+                                <div class="info-icon">
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <div class="info-title">GPA History</div>
+                            </div>
+                            <div class="info-content">
+                                <div class="info-row">
+                                    <span class="info-label">Semester 1, 2024</span>
+                                    <span class="info-value">3.6</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Semester 2, 2024</span>
+                                    <span class="info-value">3.7</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Semester 1, 2025</span>
+                                    <span class="info-value">3.8</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Semester 2, 2025</span>
+                                    <span class="info-value">3.9</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label"><strong>Cumulative GPA</strong></span>
+                                    <span class="info-value badge badge-active"><strong>3.8</strong></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <div class="info-header">
+                                <div class="info-icon">
+                                    <i class="fas fa-medal"></i>
+                                </div>
+                                <div class="info-title">Achievements</div>
+                            </div>
+                            <div class="info-content">
+                                <div class="info-row">
+                                    <span class="info-label">2025</span>
+                                    <span class="info-value">Dean's List</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">2025</span>
+                                    <span class="info-value">Best CS Student</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">2024</span>
+                                    <span class="info-value">Merit Scholarship</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">2024</span>
+                                    <span class="info-value">First Class Honors</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <div class="info-header">
+                                <div class="info-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="info-title">Attendance Summary</div>
+                            </div>
+                            <div class="info-content">
+                                <div class="info-row">
+                                    <span class="info-label">Overall Attendance</span>
+                                    <span class="info-value badge badge-active">92%</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">This Semester</span>
+                                    <span class="info-value">95%</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Classes Attended</span>
+                                    <span class="info-value">142/154</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Absences</span>
+                                    <span class="info-value">12 (excused)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="profile-section" id="documents">
+                <div class="section-title">
+                    <i class="fas fa-file-alt"></i>
+                    My Documents
+                </div>
+
+                <div style="margin-bottom: 2rem;">
+                    <button class="btn-primary" onclick="uploadDocument()">
+                        <i class="fas fa-upload"></i>
+                        Upload New Document
+                    </button>
+                </div>
+
+                <div class="documents-grid">
+                    <div class="document-card" onclick="viewDocument('transcript')">
+                        <div class="document-icon pdf">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                        <div class="document-info">
+                            <div class="document-name">Academic Transcript</div>
+                            <div class="document-meta">Uploaded: Jan 15, 2026</div>
+                            <div class="document-size">2.3 MB</div>
+                        </div>
+                    </div>
+
+                    <div class="document-card" onclick="viewDocument('id')">
+                        <div class="document-icon image">
+                            <i class="fas fa-id-card"></i>
+                        </div>
+                        <div class="document-info">
+                            <div class="document-name">Student ID Card</div>
+                            <div class="document-meta">Uploaded: Sep 10, 2024</div>
+                            <div class="document-size">1.1 MB</div>
+                        </div>
+                    </div>
+
+                    <div class="document-card" onclick="viewDocument('certificate')">
+                        <div class="document-icon pdf">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                        <div class="document-info">
+                            <div class="document-name">High School Certificate</div>
+                            <div class="document-meta">Uploaded: Aug 5, 2024</div>
+                            <div class="document-size">3.5 MB</div>
+                        </div>
+                    </div>
+
+                    <div class="document-card" onclick="viewDocument('birth')">
+                        <div class="document-icon image">
+                            <i class="fas fa-file-image"></i>
+                        </div>
+                        <div class="document-info">
+                            <div class="document-name">Birth Certificate</div>
+                            <div class="document-meta">Uploaded: Aug 5, 2024</div>
+                            <div class="document-size">2.8 MB</div>
+                        </div>
+                    </div>
+
+                    <div class="document-card" onclick="viewDocument('passport')">
+                        <div class="document-icon image">
+                            <i class="fas fa-passport"></i>
+                        </div>
+                        <div class="document-info">
+                            <div class="document-name">Passport</div>
+                            <div class="document-meta">Uploaded: Jan 20, 2026</div>
+                            <div class="document-size">1.5 MB</div>
+                        </div>
+                    </div>
+
+                    <div class="document-card" onclick="viewDocument('recommendation')">
+                        <div class="document-icon pdf">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                        <div class="document-info">
+                            <div class="document-name">Recommendation Letter</div>
+                            <div class="document-meta">Uploaded: Feb 1, 2026</div>
+                            <div class="document-size">1.8 MB</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Log Section -->
+            <div class="profile-section" id="activity">
+                <div class="section-title">
+                    <i class="fas fa-history"></i>
+                    Recent Activity
+                </div>
+
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-date">Today, 10:30 AM</div>
+                        <div class="timeline-title">Profile Updated</div>
+                        <div class="timeline-description">Changed profile picture and contact information</div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-date">Yesterday, 3:15 PM</div>
+                        <div class="timeline-title">Document Uploaded</div>
+                        <div class="timeline-description">Uploaded new passport document</div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-date">Feb 18, 2026</div>
+                        <div class="timeline-title">Grade Posted</div>
+                        <div class="timeline-description">CS301 - Database Systems: A (85%)</div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-date">Feb 17, 2026</div>
+                        <div class="timeline-title">Course Registration</div>
+                        <div class="timeline-description">Registered for 5 courses in Semester 2</div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-date">Feb 15, 2026</div>
+                        <div class="timeline-title">Fee Payment</div>
+                        <div class="timeline-description">Paid TZS 1,200,000 for tuition fees</div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-date">Feb 10, 2026</div>
+                        <div class="timeline-title">Library Book Borrowed</div>
+                        <div class="timeline-description">Borrowed "Clean Code" - Due Mar 10</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="profile-section" id="settings">
+                <div class="section-title">
+                    <i class="fas fa-cog"></i>
+                    Account Settings
+                </div>
+
+                <div class="settings-form">
+                    <div class="form-group">
+                        <label for="fullName">Full Name</label>
+                        <input type="text" class="form-control" id="fullName" value="Juma Mohamed Juma">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" class="form-control" id="email" value="juma.mohamed@student.ac.tz">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" value="+255 712 345 678">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">Physical Address</label>
+                        <input type="text" class="form-control" id="address" value="123 Mwai Kibaki Rd, Dar es Salaam">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Notification Preferences</label>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="notifyEmail" checked>
+                            <label for="notifyEmail">Email notifications</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="notifySMS" checked>
+                            <label for="notifySMS">SMS notifications</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="notifyGrade" checked>
+                            <label for="notifyGrade">Grade updates</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="notifyEvent" checked>
+                            <label for="notifyEvent">Event reminders</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Privacy Settings</label>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="profilePublic">
+                            <label for="profilePublic">Make profile public to other students</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="showEmail" checked>
+                            <label for="showEmail">Show email to instructors</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="showGrades">
+                            <label for="showGrades">Show grades to academic advisors</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="language">Preferred Language</label>
+                        <select class="form-control" id="language">
+                            <option value="sw" selected>Kiswahili</option>
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                        <button class="btn-primary" onclick="saveSettings()">
+                            <i class="fas fa-save"></i>
+                            Save Changes
+                        </button>
+                        <button class="btn-secondary" onclick="cancelSettings()">
+                            <i class="fas fa-times"></i>
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Section Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.profile-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Remove active class from all nav items
+            document.querySelectorAll('.profile-nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Add active class to clicked nav item
+            event.target.closest('.profile-nav-item').classList.add('active');
+        }
+
+        // Profile Actions
+        function editProfile() {
+            showToast('Opening profile editor...', 'info');
+            setTimeout(() => {
+                showToast('Profile editor opened', 'success');
+            }, 500);
+        }
+
+        function shareProfile() {
+            showToast('Profile link copied to clipboard!', 'success');
+        }
+
+        // Document Functions
+        function uploadDocument() {
+            showToast('Opening document uploader...', 'info');
+        }
+
+        function viewDocument(docId) {
+            showToast(`Opening document: ${docId}`, 'info');
+        }
+
+        // Settings Functions
+        function saveSettings() {
+            showToast('Settings saved successfully!', 'success');
+        }
+
+        function cancelSettings() {
+            showToast('Changes discarded', 'info');
+        }
+
+        // Notifications
+        function showNotifications() {
+            showToast('You have 5 unread notifications', 'info');
+        }
+
+        // Toast System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'warning') icon = 'exclamation-triangle';
+            if (type === 'error') icon = 'times-circle';
+            
+            toast.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <div class="toast-message">${message}</div>
+                <button class="toast-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

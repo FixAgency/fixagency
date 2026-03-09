@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="sw" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>University Digital Ecosystem</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <div class="preloader" id="preloader">
+        <div class="loader"></div>
+    </div>
+    <div class="bg-slider">
+        <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80')"></div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80')"></div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80')"></div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1592280771190-3e2e4d571952?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80')"></div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1524178232363-1fb2b075b655?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80')"></div>
+    </div>
+    <div class="overlay"></div>
+
+    <div class="container">
+        <div class="language-switcher">
+            <button class="lang-btn active" data-lang="sw">SW</button>
+            <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <div class="login-card animate__animated animate__fadeInUp">
+            <div class="card-header">
+                <div class="logo">
+                    <i class="fas fa-university"></i>
+                </div>
+                <h1>MNMA-DE</h1>
+            </div>
+            <div class="portal-tabs">
+                <button class="portal-tab active" data-portal="student">
+                    <i class="fas fa-user-graduate"></i>
+                    <span>Students</span>
+                </button>
+                <button class="portal-tab" data-portal="staff">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <span>Staff</span>
+                </button>
+                <button class="portal-tab" data-portal="admin">
+                    <i class="fas fa-user-tie"></i>
+                    <span>Admin</span>
+                </button>
+                <button class="portal-tab" data-portal="lms">
+                    <i class="fas fa-book"></i>
+                    <span>LMS</span>
+                </button>
+                <button class="portal-tab" data-portal="research">
+                    <i class="fas fa-flask"></i>
+                    <span>Research</span>
+                </button>
+                <button class="portal-tab" data-portal="library">
+                    <i class="fas fa-library"></i>
+                    <span>Library</span>
+                </button>
+                <button class="portal-tab" data-portal="finance">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Finance</span>
+                </button>
+                <button class="portal-tab" data-portal="campus">
+                    <i class="fas fa-bus"></i>
+                    <span>Campus</span>
+                </button>
+            </div>
+            <div class="login-methods">
+                <button class="method-btn active" data-method="password" title="Password">
+                    <i class="fas fa-lock"></i>
+                </button>
+                <button class="method-btn" data-method="biometric" title="fingerprint" id="biometricBtn" style="display: none;">
+                    <i class="fas fa-fingerprint"></i>
+                </button>
+                <button class="method-btn" data-method="otp" title="OTP">
+                    <i class="fas fa-shield-alt"></i>
+                </button>
+                <button class="method-btn" data-method="face" title="Face Recognition">
+                    <i class="fas fa-brain"></i>
+                </button>
+            </div>
+            <form id="loginForm" class="login-form">
+                <div class="form-group student-field active">
+                    <label for="studentId">Student ID</label>
+                    <div class="input-group">
+                        <i class="fas fa-user-graduate"></i>
+                        <input type="text" id="studentId" name="studentId" placeholder="e.g.,IMC/BIT/28366663">
+                    </div>
+                </div>
+                <div class="form-group staff-field">
+                    <label for="staffId">Staff ID </label>
+                    <div class="input-group">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <input type="text" id="staffId" name="staffId" placeholder="e.g., STAFF/2024/001">
+                    </div>
+                </div>
+                <div class="form-group email-field">
+                    <label for="email">Email</label>
+                    <div class="input-group">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" name="email" placeholder="fixagencytech@gmail.com" >
+                    </div>
+                </div>
+
+                <div class="form-group password-field active">
+                    <label for="password">Password</label>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" name="password" placeholder="****" >
+                        <button type="button" class="toggle-password">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group twofa-field" id="twofaGroup" style="display: none;">
+                    <label for="twofaCode">OTP</label>
+                    <div class="input-group">
+                        <i class="fas fa-shield-alt"></i>
+                        <input type="text" id="twofaCode" name="twofaCode" placeholder="000000" maxlength="6">
+                    </div>
+                    <div class="twofa-timer" id="twofaTimer">
+                        <span class="timer-text">60</span>s
+                    </div>
+                </div>
+
+                <div class="form-group captcha-field" id="captchaGroup" style="display: none;">
+                    <div class="captcha-box">
+                        <div class="captcha-code" id="captchaCode">5 + 3 = ?</div>
+                        <input type="text" id="captchaInput" placeholder="Answer">
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="rememberMe" name="rememberMe">
+                        <span class="checkmark"></span>
+                        Remember me
+                    </label>
+                    <a href="#" class="forgot-link" id="forgotPassword">Forgot Password?</a>
+                </div>
+
+                <div class="error-message" id="errorMessage" style="display: none;"></div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <span class="btn-text">Login</span>
+                    <i class="fas fa-arrow-right"></i>
+                    <div class="btn-loader" style="display: none;"></div>
+                </button>
+
+                <label class="checkbox-container trust-device">
+                    <input type="checkbox" id="trustDevice" name="trustDevice">
+                    <span class="checkmark"></span>
+           Trust this Device
+                </label>
+            </form>
+
+            <div class="portal-features">
+                <div class="feature">
+                    <i class="fas fa-cloud"></i>
+                    <span>Cloud Based</span>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-robot"></i>
+                    <span>AI-Powered</span>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-headset"></i>
+                    <span>24/7 Support</span>
+                </div>
+            </div>
+
+            <div class="login-footer">
+                <p>© 2026 University Digital Ecosystem. All rights reserved.Developed by Fix Agency Tech</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="qrModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Scan QR Code</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="qr-container">
+                    <div class="qr-placeholder">
+                        <i class="fas fa-qrcode"></i>
+                        <p>QR Code Placeholder</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="closeQrModal">Cancel</button>
+                <button class="btn-primary" id="refreshQr">Refresh</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="emergencyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Emergency</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                
+                <div class="contact-card">
+                    <h4><i class="fas fa-laptop"></i> IT Support</h4>
+                    <p><i class="fas fa-phone"></i> +255 123 456 789</p>
+                    <p><i class="fas fa-envelope"></i> it-support@university.ac.tz</p>
+                </div>
+                
+                <div class="contact-card">
+                    <h4><i class="fas fa-headset"></i> Help Desk</h4>
+                    <p><i class="fas fa-map-marker-alt"></i> Room 101,Block B IFM</p>
+                    <p><i class="fas fa-clock"></i> Mon-Fri: 8:00 - 17:00</p>
+                </div>
+                
+                <div class="contact-card">
+                    <h4><i class="fas fa-moon"></i> After Hours</h4>
+                    <p><i class="fas fa-phone"></i> +255 629 850 893</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" id="closeEmergencyModal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="notifications-panel" id="notificationsPanel">
+        <div class="panel-header">
+            <h4>Notifications</h4>
+            <span class="badge" id="notificationBadge">3</span>
+        </div>
+        <div class="panel-body">
+            <div class="notification-item unread">
+                <p class="notification-title">System Maintenance</p>
+                <p class="notification-message">System maintenance on Sunday 2AM-4AM</p>
+                <span class="notification-time">5 min ago</span>
+            </div>
+            <div class="notification-item unread">
+                <p class="notification-title">New Feature</p>
+                <p class="notification-message">AI Course Assistant now available</p>
+                <span class="notification-time">1 hour ago</span>
+            </div>
+            <div class="notification-item">
+                <p class="notification-title">Password Expiry</p>
+                <p class="notification-message">Your password expires in 3 days</p>
+                <span class="notification-time">2 hours ago</span>
+            </div>
+        </div>
+    </div>
+
+    
+    <button class="fab" id="fab">
+        <i class="fas fa-bell"></i>
+        <span class="fab-badge">3</span>
+    </button>
+
+    <div class="lock-overlay" id="lockOverlay" style="display: none;">
+        <div class="lock-content">
+            <i class="fas fa-lock"></i>
+            <h2>Account suspended</h2>
+            <p> Many login attempts: Please Wait:</p>
+            <div class="timer" id="lockTimer">10:00</div>
+            <button class="btn-primary" id="dismissLock">Accept</button>
+        </div>
+    </div>
+<script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    
+    <script>
+      
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('preloader').classList.add('fade-out');
+            }, 500);
+        });
+
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        
+        function nextSlide() {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+        
+        setInterval(nextSlide, 10000);
+
+        if (window.PublicKeyCredential) {
+            document.getElementById('biometricBtn').style.display = 'block';
+        }
+
+        document.querySelector('.toggle-password').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const icon = this.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+
+        const portalTabs = document.querySelectorAll('.portal-tab');
+        const studentField = document.querySelector('.student-field');
+        const staffField = document.querySelector('.staff-field');
+        const emailField = document.querySelector('.email-field');
+
+        portalTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                portalTabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const portal = this.dataset.portal;
+                
+                studentField.classList.remove('active');
+                staffField.classList.remove('active');
+                emailField.classList.remove('active');
+                
+                if (portal === 'student') {
+                    studentField.classList.add('active');
+                } else if (portal === 'staff') {
+                    staffField.classList.add('active');
+                } else {
+                    emailField.classList.add('active');
+                }
+            });
+        });
+
+        // Login Method Switching
+        const methodBtns = document.querySelectorAll('.method-btn');
+        const passwordField = document.querySelector('.password-field');
+        
+        methodBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                methodBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const method = this.dataset.method;
+                
+                // Show/hide password field based on method
+                if (method === 'password') {
+                    passwordField.style.display = 'block';
+                } else {
+                    passwordField.style.display = 'none';
+                }
+                
+                // Handle different methods
+                if (method === 'qr') {
+                    document.getElementById('qrModal').style.display = 'flex';
+                    startQRTimer(120);
+                } else if (method === 'biometric') {
+                    handleBiometricAuth();
+                } else if (method === 'otp') {
+                    handleOTP();
+                }
+            });
+        });
+
+        // QR Timer
+        function startQRTimer(seconds) {
+            const timerEl = document.getElementById('qrTimer');
+            let remaining = seconds;
+            
+            const interval = setInterval(() => {
+                remaining--;
+                const mins = Math.floor(remaining / 60);
+                const secs = remaining % 60;
+                timerEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                
+                if (remaining <= 0) {
+                    clearInterval(interval);
+                    document.getElementById('qrModal').style.display = 'none';
+                    showNotification('error', 'QR code expired');
+                }
+            }, 1000);
+        }
+
+        // Modal Handling
+        const modals = document.querySelectorAll('.modal');
+        const closeButtons = document.querySelectorAll('.close-modal');
+        
+        closeButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.closest('.modal').style.display = 'none';
+            });
+        });
+
+        window.addEventListener('click', function(e) {
+            modals.forEach(modal => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+
+        // FAB - Notifications
+        document.getElementById('fab').addEventListener('click', function() {
+            const panel = document.getElementById('notificationsPanel');
+            panel.classList.toggle('active');
+        });
+
+        // Forgot Password
+        document.getElementById('forgotPassword').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('emergencyModal').style.display = 'flex';
+        });
+
+        // Login Form Submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const btnLoader = submitBtn.querySelector('.btn-loader');
+            
+            // Show loading
+            btnText.style.display = 'none';
+            btnLoader.style.display = 'block';
+            
+            // Simulate API call
+            setTimeout(() => {
+                btnText.style.display = 'inline';
+                btnLoader.style.display = 'none';
+                
+                // Get active portal
+                const activePortal = document.querySelector('.portal-tab.active').dataset.portal;
+                
+                // Redirect based on portal
+                if (activePortal === 'student') {
+                    window.location.href = 'pages/student/dashboard.html';
+                } else if (activePortal === 'staff') {
+                    window.location.href = 'pages/staff/dashboard.html';
+                } else if (activePortal === 'admin') {
+                    window.location.href = 'pages/admin/dashboard.html';
+                } else if (activePortal === 'lms') {
+                    window.location.href = 'pages/lms/dashboard.html';
+                } else if (activePortal === 'research') {
+                    window.location.href = 'pages/research/dashboard.html';
+                } else if (activePortal === 'library') {
+                    window.location.href = 'pages/library/dashboard.html';
+                } else if (activePortal === 'finance') {
+                    window.location.href = 'pages/finance/dashboard.html';
+                } else if (activePortal === 'campus') {
+                    window.location.href = 'pages/campus/dashboard.html';
+                }
+            }, 2000);
+        });
+
+        // Lock Simulation
+        let loginAttempts = 0;
+        const originalSubmit = document.getElementById('loginForm').onsubmit;
+        
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            // This is just for demo - in real app, check actual failed attempts
+        });
+
+        // Show lock after multiple attempts (for demo)
+        setTimeout(() => {
+            if (Math.random() > 0.7) { // Randomly show lock for demo
+                document.getElementById('lockOverlay').style.display = 'flex';
+                
+                // Start lock timer
+                let lockTime = 15 * 60; // 15 minutes in seconds
+                const lockTimer = document.getElementById('lockTimer');
+                
+                const interval = setInterval(() => {
+                    lockTime--;
+                    const mins = Math.floor(lockTime / 60);
+                    const secs = lockTime % 60;
+                    lockTimer.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                    
+                    if (lockTime <= 0) {
+                        clearInterval(interval);
+                        document.getElementById('lockOverlay').style.display = 'none';
+                    }
+                }, 1000);
+            }
+        }, 5000);
+
+        document.getElementById('dismissLock').addEventListener('click', function() {
+            document.getElementById('lockOverlay').style.display = 'none';
+        });
+
+        // Helper Functions
+        function handleBiometricAuth() {
+            showNotification('info', 'Biometric authentication started');
+            // Simulate biometric check
+            setTimeout(() => {
+                showNotification('success', 'Biometric authentication successful');
+                window.location.href = 'pages/student/dashboard.html';
+            }, 2000);
+        }
+
+        function handleOTP() {
+            showNotification('success', 'OTP imetumwa kwenye simu yako');
+            document.getElementById('twofaGroup').style.display = 'block';
+            
+            // Start OTP timer
+            let otpTime = 60;
+            const timerEl = document.querySelector('#twofaTimer .timer-text');
+            
+            const interval = setInterval(() => {
+                otpTime--;
+                if (timerEl) timerEl.textContent = otpTime;
+                
+                if (otpTime <= 0) {
+                    clearInterval(interval);
+                    document.getElementById('twofaGroup').style.display = 'none';
+                }
+            }, 1000);
+        }
+
+        function showNotification(type, message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Show notification
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
